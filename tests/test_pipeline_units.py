@@ -182,3 +182,30 @@ def test_correlation_detects_pivot():
     assert len(multi) == 1 and multi[0]["link_reasons"].get("PIVOT", 0) >= 1
     assert ev.loc[ev["label"] == "DoS", "incident_id"].nunique() == 1
     assert ev.loc[ev["label"] == "DoS", "incident_id"].iloc[0] != multi[0]["incident_id"]
+
+
+def test_synthetic_quality_report_detects_fake_data():
+    from nexus_ids.generative.quality import physical_violations, quality_report
+
+    rng = np.random.default_rng(0)
+    real_tr, real_te = rng.normal(size=(400, 6)), rng.normal(size=(200, 6))
+    good = quality_report(real_tr, real_te, rng.normal(size=(300, 6)))
+    bad = quality_report(real_tr, real_te, rng.normal(3, 0.1, size=(300, 6)))  # shifted, collapsed
+    assert good["c2st_auroc"] < 0.65 < bad["c2st_auroc"]
+    assert bad["coverage"] < good["coverage"]
+    assert good["w1_real_vs_synth"] < bad["w1_real_vs_synth"]
+    raw = {"fwd_packet_length_min": np.array([1.0, 5]), "fwd_packet_length_mean": np.array([2.0, 3]),
+           "fwd_packet_length_max": np.array([3.0, 4]), "flow_duration": np.array([1.0, -5])}
+    assert physical_violations(raw) == 0.5  # row 1 valid; row 2 violates min<=mean and duration>=0
+
+
+def test_segmentation_metrics():
+    from nexus_ids.evaluation.segmentation import detection_metrics, extract_instances, per_class_iou
+
+    y = np.array([0, 1, 1, 1, 0, 2, 2, 0])
+    s = np.zeros(8, int)
+    assert extract_instances(y, s) == [(0, 1, 4, 1), (0, 5, 7, 2)]
+    p = np.array([0, 1, 1, 0, 0, 2, 2, 2])
+    d = detection_metrics(y, p, s, ["B", "A1", "A2"], 0.5)
+    assert d["micro"]["tp"] == 2 and d["micro"]["fp"] == 0
+    assert per_class_iou(y, p, 3)[1] == 2 / 3

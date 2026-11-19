@@ -1,0 +1,7 @@
+flow_model: cnn1d
+selected_by: highest validation macro-F1 among loadable deep flow models
+sequence_model_run: lstm
+sequence_model_rule: best validation step macro-F1 (classes >= 50 flows) among causal
+  models; LSTM kept unless beaten by > 0.001
+anomaly_model: vae (benign-only), threshold = p99 of benign validation
+fusion: mean of flow-level and sequence-level class probabilities

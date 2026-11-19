@@ -26,9 +26,12 @@ from nexus_ids.utils import get_device, load_config, path, save_json, seed_every
 log = logging.getLogger("train_seq")
 
 
+KIND = {"DeepMLP": "mlp", "CNN1D": "cnn1d", "ResNet1D": "resnet1d", "Inception1D": "inception1d"}
+
+
 def flow_level_on_all_rows(model_dir, x_all_flow: np.ndarray, rows: np.ndarray, dev) -> np.ndarray:
     ck = load_checkpoint(model_dir / "best.pt")
-    m = build_flow_model("mlp", **{k: tuple(v) if isinstance(v, list) else v for k, v in ck["config"].items()})
+    m = build_flow_model(KIND[ck["model_class"]], **{k: tuple(v) if isinstance(v, list) else v for k, v in ck["config"].items()})
     m.load_state_dict(ck["state_dict"]); m.to(dev)
     return predict_proba(m, x_all_flow[rows], dev)
 
@@ -72,7 +75,7 @@ def main() -> None:
         if (out_dir / "best.pt").exists() and (out_dir / "history.json").exists() and not (out_dir / "last.pt").exists():
             model.load_state_dict(load_checkpoint(out_dir / "best.pt")["state_dict"]); model.to(dev)
         else:
-            train_sequence_model(model, trn, val, out_dir, dev, epochs=sc["epochs"], batch_size=sc["batch_size"], lr=sc["lr"],
+            train_sequence_model(model, trn, val, out_dir, dev, epochs=sc["epochs"], batch_size=sc["batch_size"], lr=sc["lr"], patience=6,
                                  seed=cfg["seed"], meta={"feature_names": d["feature_names"], "classes": classes})
             (out_dir / "last.pt").unlink(missing_ok=True)
         train_s = time.perf_counter() - t0
@@ -101,17 +104,20 @@ def main() -> None:
 
     # ---------------- flow-level model on exactly the same test flows (all rows, duplicates included)
     flow_x = d["x_all"][:, : len(d["feature_names"]) - 4]
-    mlp_dir = art / "runs" / "mlp"
-    if (mlp_dir / "best.pt").exists():
-        fp = flow_level_on_all_rows(mlp_dir, flow_x, rows_te, dev)
-        step_preds["mlp_flow_level"] = fp
-        results["mlp_flow_level_same_flows"] = {"step_level": summarize(multiclass_metrics(y_step_te, fp, classes)),
-                                                "segmentation": segmentation_report(y_step_te, fp.argmax(1), sessions_te, classes)}
-        for a in (0.5,):
-            hyb = a * fp + (1 - a) * step_preds["lstm"]
-            results["hybrid_mlp_plus_lstm_avg"] = {"step_level": summarize(multiclass_metrics(y_step_te, hyb, classes)),
-                                                   "segmentation": segmentation_report(y_step_te, hyb.argmax(1), sessions_te, classes)}
-        np.save(art / "seq_runs" / "mlp_test_rows_proba.npy", fp.astype(np.float32))
+    for fm in ("mlp", "cnn1d", "resnet1d"):
+        fdir = art / "runs" / fm
+        if not (fdir / "best.pt").exists():
+            continue
+        fp = flow_level_on_all_rows(fdir, flow_x, rows_te, dev)
+        results[f"{fm}_flow_level_same_flows"] = {"step_level": summarize(multiclass_metrics(y_step_te, fp, classes)),
+                                                  "segmentation": segmentation_report(y_step_te, fp.argmax(1), sessions_te, classes)}
+        for sm in ("lstm", "gru"):
+            hyb = 0.5 * fp + 0.5 * step_preds[sm]
+            results[f"hybrid_{fm}_plus_{sm}_avg"] = {"step_level": summarize(multiclass_metrics(y_step_te, hyb, classes)),
+                                                     "segmentation": segmentation_report(y_step_te, hyb.argmax(1), sessions_te, classes)}
+        log.info("flow %s alone F1 %.4f | +LSTM %.4f", fm, results[f"{fm}_flow_level_same_flows"]["step_level"]["macro_f1"],
+                 results[f"hybrid_{fm}_plus_lstm_avg"]["step_level"]["macro_f1"])
+        np.save(art / "seq_runs" / f"{fm}_test_rows_proba.npy", fp.astype(np.float32))
 
     # ---------------- LSTM autoencoder: anomalous-window detection trained on BENIGN windows only
     ben_tr = {k: v[tr["y_win"] == 0] for k, v in tr.items()}
@@ -139,6 +145,31 @@ def main() -> None:
         "test_detection_rate": float(flag[att].mean()), "test_fpr": float(flag[~att].mean()),
         "per_class_detection_rate": {classes[c]: float(flag[te["y_win"] == c].mean()) for c in np.unique(te["y_win"]) if c != 0},
         "note": "unsupervised: trained on benign training windows only; labels used only for evaluation"}
+    # alternative window scorer: aggregate the flow-level VAE reconstruction error over the window
+    vae_p = art / "vae" / "best.pt"
+    if vae_p.exists():
+        from nexus_ids.models.generative import TabularVAE
+        ck = load_checkpoint(vae_p); c = ck["config"]
+        vae = TabularVAE(c["n_features"], c["latent"], tuple(c["hidden"])); vae.load_state_dict(ck["state_dict"]); vae.to(dev).eval()
+        k = len(d["feature_names"]) - 4
+
+        @torch.no_grad()
+        def vae_window(w, agg):
+            out = []
+            for s0 in range(0, len(w["x"]), 2048):
+                xb = torch.from_numpy(w["x"][s0:s0 + 2048, :, :k]).to(dev); mb = torch.from_numpy(w["mask"][s0:s0 + 2048]).to(dev)
+                e = vae.score(xb.reshape(-1, k))["recon"].reshape(mb.shape) * mb
+                out.append((e.max(1).values if agg == "max" else e.sum(1) / mb.sum(1).clamp(min=1)).cpu().numpy())
+            return np.concatenate(out)
+        for agg in ("max", "mean"):
+            sv2, st2 = vae_window(va, agg), vae_window(te, agg)
+            thr2 = threshold_for_fpr(sv2[va["y_win"] == 0], cfg["anomaly"]["target_fpr"])
+            fl2 = st2 >= thr2
+            results[f"vae_window_{agg}_anomalous_windows"] = {
+                "threshold_val_benign_p99": thr2, "test_auroc": float(roc_auc_score(att, st2)),
+                "test_detection_rate": float(fl2[att].mean()), "test_fpr": float(fl2[~att].mean()),
+                "per_class_detection_rate": {classes[c]: float(fl2[te["y_win"] == c].mean()) for c in np.unique(te["y_win"]) if c != 0}}
+            log.info("VAE-%s window AUROC %.4f", agg, results[f"vae_window_{agg}_anomalous_windows"]["test_auroc"])
     np.save(ae_dir / "test_window_scores.npy", st)
     save_json({"threshold": thr}, ae_dir / "threshold.json")
     log.info("LSTM-AE window AUROC %.4f DR %.3f FPR %.4f", results["lstm_ae_anomalous_windows"]["test_auroc"],

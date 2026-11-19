@@ -122,10 +122,13 @@ def correlate(events: pd.DataFrame, cfg: CorrelationConfig) -> tuple[pd.DataFram
     st = to_epoch_seconds(events["start"])
     en = to_epoch_seconds(events["end"])
     src, dst = events["src_ip"].astype(str).to_numpy(), events["dst_ip"].astype(str).to_numpy()
+    classified = (events["label"] != "ANOMALY").to_numpy()
     order = np.argsort(st)
-    # sweep: compare each event with events that start within the horizon after it ends
-    for a_pos, i in enumerate(order):
-        for j in order[a_pos + 1:]:
+    # 1) incidents are built from CLASSIFIED events only: sweep each event against events that start
+    #    within the horizon after it ends
+    cls_order = order[classified[order]]
+    for a_pos, i in enumerate(cls_order):
+        for j in cls_order[a_pos + 1:]:
             if st[j] - en[i] > cfg.incident_horizon_s:
                 break
             reason = None
@@ -139,6 +142,21 @@ def correlate(events: pd.DataFrame, cfg: CorrelationConfig) -> tuple[pd.DataFram
                 uf.union(i, j)
                 if len(links) < 200000:
                     links.append((int(i), int(j), reason))
+    # 2) anomaly-only events (VAE flag, classifier says benign) are LEADS: each attaches to the first
+    #    classified event that shares a host within the horizon, but can never merge two incidents;
+    #    unattached leads are grouped per source host.
+    cls_idx = np.flatnonzero(classified)
+    lead_root: dict[str, int] = {}
+    for i in order[~classified[order]]:
+        near = cls_idx[(np.abs(st[cls_idx] - st[i]) <= cfg.incident_horizon_s)]
+        hit = [j for j in near if src[i] in (src[j], dst[j]) or dst[i] == src[j]]
+        if hit:
+            uf.p[i] = uf.find(int(hit[0]))
+            links.append((int(hit[0]), int(i), "ANOMALY_LEAD"))
+        else:
+            r = lead_root.setdefault(src[i], int(i))
+            if r != i:
+                uf.p[i] = uf.find(r)
     roots = np.array([uf.find(i) for i in range(n)])
     _, inc = np.unique(roots, return_inverse=True)
     events = events.copy()
@@ -148,12 +166,13 @@ def correlate(events: pd.DataFrame, cfg: CorrelationConfig) -> tuple[pd.DataFram
     link_df["incident"] = inc[link_df["a"].to_numpy(dtype=int)] if len(link_df) else []
     for k, g in events.groupby("incident_id"):
         g = g.sort_values("start")
-        tactics = [t for t in g["attack_tactic_id"] if t]
+        tactics = [t for t, l in zip(g["attack_tactic_id"], g["label"]) if t and l != "ANOMALY"]
         uniq_tactics = list(dict.fromkeys(tactics))
         reasons = link_df.loc[link_df["incident"] == k, "reason"].value_counts().to_dict() if len(link_df) else {}
         ordered = [TACTIC_ORDER.index(t) for t in uniq_tactics if t in TACTIC_ORDER]
         progression = len(set(ordered)) >= 2 and ordered == sorted(ordered)
         multi = len(set(uniq_tactics)) >= 2 and (reasons.get("PIVOT", 0) > 0 or reasons.get("SAME_SOURCE", 0) > 0)
+        only_leads = bool((g["label"] == "ANOMALY").all())
         rationale = []
         if reasons.get("PIVOT"):
             rationale.append(f"{reasons['PIVOT']} pivot link(s): a target host later acts as a source")
@@ -161,16 +180,21 @@ def correlate(events: pd.DataFrame, cfg: CorrelationConfig) -> tuple[pd.DataFram
             rationale.append(f"{reasons['SAME_SOURCE']} link(s) share the acting source host")
         if reasons.get("SAME_TARGET"):
             rationale.append(f"{reasons['SAME_TARGET']} link(s) share the targeted host")
+        if reasons.get("ANOMALY_LEAD"):
+            rationale.append(f"{reasons['ANOMALY_LEAD']} anomaly lead(s) attached by a shared host")
+        if only_leads:
+            rationale.append("anomaly leads only (no classified attack): triage candidates")
         sev_rank = {v: k2 for k2, v in SEVERITY_NAMES.items()}
         incidents.append({
             "incident_id": int(k), "start": g["start"].min(), "end": g["end"].max(), "n_events": int(len(g)),
-            "n_flows": int(g["n_flows"].sum()), "hosts": sorted(set(g["src_ip"]) | set(g["dst_ip"]))[:20],
+            "n_flows": int(g["n_flows"].sum()), "hosts": pd.concat([g["src_ip"], g["dst_ip"]]).value_counts().index[:20].tolist(),
             "labels": g["label"].value_counts().to_dict(), "tactics_in_order": [t for t in g["attack_tactic"] if t][:50],
             "distinct_tactics": uniq_tactics, "kill_chain_progression": bool(progression),
-            "assessment": "multi-stage (inferred)" if multi else ("single-stage" if len(g) else ""),
+            "assessment": "multi-stage (inferred)" if multi else ("anomaly leads" if only_leads else "single-stage"),
             "max_severity": SEVERITY_NAMES[max(sev_rank[s] for s in g["severity"])],
             "link_reasons": reasons, "rationale": "; ".join(rationale) or "single event",
             "evidence_note": "host identity and ordering are observed; causal links between events are inferred",
         })
-    incidents.sort(key=lambda d: (-["info", "low", "medium", "high", "critical"].index(d["max_severity"]), d["start"]))
+    incidents.sort(key=lambda d: (-["info", "low", "medium", "high", "critical"].index(d["max_severity"]),
+                                  d["assessment"] != "multi-stage (inferred)", d["start"]))
     return events, incidents

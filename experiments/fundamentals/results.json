@@ -168,7 +168,7 @@
         "seed": 0
       }
     },
-    "seconds": 0.7142447499973059,
+    "seconds": 0.7589740000003076,
     "val_macro_f1": 0.9747739199862954,
     "history": {
       "train_loss": [
@@ -346,25 +346,25 @@
       "final_train_loss": 0.1060088669684044,
       "final_val_loss": 0.09512894405252571,
       "val_macro_f1": 0.739862269689215,
-      "seconds": 0.32289645800119615
+      "seconds": 0.44015912499889964
     },
     "SGD (mb=64)": {
       "final_train_loss": 0.007565801385267858,
       "final_val_loss": 0.02387872895629232,
       "val_macro_f1": 0.9785264939286312,
-      "seconds": 0.6183982080001442
+      "seconds": 0.6743262919990229
     },
     "Momentum (mb=64)": {
       "final_train_loss": 0.006817012722908768,
       "final_val_loss": 0.02461982943034935,
       "val_macro_f1": 0.9786652118686485,
-      "seconds": 0.6739121249993332
+      "seconds": 0.7828716660005739
     },
     "Nesterov (mb=64)": {
       "final_train_loss": 0.007536957790780432,
       "final_val_loss": 0.026241331704866852,
       "val_macro_f1": 0.9807136347692383,
-      "seconds": 0.738679542002501
+      "seconds": 0.8252844589987944
     }
   },
   "ablation_initialization": {

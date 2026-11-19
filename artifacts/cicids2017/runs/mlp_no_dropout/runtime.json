@@ -1,0 +1,32 @@
+{
+  "mps": {
+    "throughput_flows_per_s": 1397652.5586756025,
+    "batch_latency_ms_per_flow": 0.0007154853999963961,
+    "single_flow_latency_ms_p50": 0.5315625003277091,
+    "single_flow_latency_ms_p95": 2.103956250903138,
+    "python_heap_peak_mb_4096_batch": 0.14141845703125,
+    "process_rss_mb": 1495.421875,
+    "rss_delta_mb": 0.0,
+    "n_parameters": 64393,
+    "model_size_mb_fp32": 0.24563980102539062
+  },
+  "cpu": {
+    "throughput_flows_per_s": 3837696.890759552,
+    "batch_latency_ms_per_flow": 0.0002605729499919107,
+    "single_flow_latency_ms_p50": 0.053249999837134965,
+    "single_flow_latency_ms_p95": 0.06944970100448698,
+    "python_heap_peak_mb_4096_batch": 0.141510009765625,
+    "process_rss_mb": 1496.0,
+    "rss_delta_mb": 0.0,
+    "n_parameters": 64393,
+    "model_size_mb_fp32": 0.24563980102539062
+  },
+  "epochs_run": 17,
+  "best_epoch": 10,
+  "best_val_objective": 0.007868502289056778,
+  "best_val_macro_f1": 0.878117710020984,
+  "throughput_flows_per_s": 1397652.5586756025,
+  "throughput_cpu_flows_per_s": 3837696.890759552,
+  "n_parameters": 64393,
+  "train_seconds": 40.65131008300159
+}

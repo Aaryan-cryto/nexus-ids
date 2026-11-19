@@ -1,0 +1,5 @@
+{
+  "threshold_recon": 0.12549813091754913,
+  "target_fpr": 0.01,
+  "calibrated_on": "benign validation flows"
+}

@@ -1,0 +1,5 @@
+run,best_val_step_macro_f1_support50,best_epoch
+gru,0.998909802627688,15
+lstm,0.9988301479382269,9
+transformer,0.9971799228662904,18
+deep_rnn_tanh,0.9965986995224038,4

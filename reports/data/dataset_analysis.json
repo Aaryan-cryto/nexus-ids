@@ -1,0 +1,230 @@
+{
+  "cicids2017_improved_raw": {
+    "rows": 2099976,
+    "columns": 91,
+    "numeric_columns": 85,
+    "non_numeric_columns": [
+      "Flow ID",
+      "Src IP",
+      "Dst IP",
+      "Timestamp",
+      "Label",
+      "day"
+    ],
+    "label_counts": {
+      "BENIGN": 1582566,
+      "Portscan": 159066,
+      "DoS Hulk": 158468,
+      "DDoS": 95144,
+      "Infiltration - Portscan": 71767,
+      "DoS GoldenEye": 7567,
+      "Botnet - Attempted": 4067,
+      "FTP-Patator": 3972,
+      "DoS Slowloris": 3859,
+      "DoS Slowhttptest - Attempted": 3368,
+      "SSH-Patator": 2961,
+      "DoS Slowloris - Attempted": 1847,
+      "DoS Slowhttptest": 1740,
+      "Web Attack - Brute Force - Attempted": 1292,
+      "Botnet": 736,
+      "Web Attack - XSS - Attempted": 655,
+      "DoS Hulk - Attempted": 581,
+      "DoS GoldenEye - Attempted": 80,
+      "Web Attack - Brute Force": 73,
+      "Infiltration - Attempted": 45,
+      "Infiltration": 36,
+      "SSH-Patator - Attempted": 27,
+      "Web Attack - XSS": 18,
+      "Web Attack - SQL Injection": 13,
+      "FTP-Patator - Attempted": 12,
+      "Heartbleed": 11,
+      "Web Attack - SQL Injection - Attempted": 5
+    },
+    "imbalance_ratio_majority_to_minority": 316513.2,
+    "missing_values_total": 0,
+    "columns_with_missing": [],
+    "infinite_values_total": 10,
+    "exact_duplicate_rows": 0,
+    "constant_columns": [],
+    "feature_columns": 81,
+    "duplicate_feature_vectors_same_label": 384633,
+    "duplicate_feature_vectors_any_label": 384763,
+    "flows_per_day": {
+      "friday": 547557,
+      "wednesday": 496641,
+      "monday": 371624,
+      "thursday": 362076,
+      "tuesday": 322078
+    },
+    "identifier_columns": [
+      "Flow ID",
+      "Src IP",
+      "Src Port",
+      "Dst IP",
+      "Dst Port",
+      "Timestamp"
+    ],
+    "temporal": {
+      "timestamp_min": "2017-07-03 11:55:58.598308",
+      "timestamp_max": "2017-07-07 20:02:40.977798",
+      "precision": "microseconds, UTC",
+      "unique_src_ips": 174,
+      "unique_dst_ips": 19044
+    },
+    "leakage_probe_majority_rule_accuracy_from_identifier_only": {
+      "Dst Port": 0.9165119029931771,
+      "Src IP": 0.9638362533667052,
+      "Dst IP": 0.9926903926521065
+    }
+  },
+  "cicids2017_clean": {
+    "rows": 2098466,
+    "family_counts": {
+      "BENIGN": 1593037,
+      "PortScan": 230831,
+      "DoS": 171634,
+      "DDoS": 95144,
+      "BruteForce": 6933,
+      "Botnet": 736,
+      "WebAttack": 104,
+      "Infiltration": 36,
+      "Heartbleed": 11
+    },
+    "family_counts_unique": {
+      "BENIGN": 1431479,
+      "DoS": 171634,
+      "DDoS": 95144,
+      "PortScan": 7707,
+      "BruteForce": 6933,
+      "Botnet": 736,
+      "WebAttack": 104,
+      "Infiltration": 36,
+      "Heartbleed": 11
+    },
+    "split_counts_all_rows": {
+      "train": 1420695,
+      "val": 365504,
+      "test": 312267
+    },
+    "split_counts_unique_rows": {
+      "train": 1183422,
+      "test": 274796,
+      "val": 255566
+    },
+    "imbalance_ratio_unique_benign_to_heartbleed": 130134.45454545454
+  },
+  "unsw_nb15_train": {
+    "rows": 175341,
+    "columns": 44,
+    "numeric_columns": 40,
+    "non_numeric_columns": [
+      "proto",
+      "service",
+      "state",
+      "attack_cat"
+    ],
+    "label_counts": {
+      "Normal": 56000,
+      "Generic": 40000,
+      "Exploits": 33393,
+      "Fuzzers": 18184,
+      "DoS": 12264,
+      "Reconnaissance": 10491,
+      "Analysis": 2000,
+      "Backdoor": 1746,
+      "Shellcode": 1133,
+      "Worms": 130
+    },
+    "imbalance_ratio_majority_to_minority": 430.7692307692308,
+    "missing_values_total": 0,
+    "columns_with_missing": [],
+    "infinite_values_total": 0,
+    "exact_duplicate_rows": 67601,
+    "constant_columns": []
+  },
+  "unsw_nb15_test": {
+    "rows": 82332,
+    "columns": 44,
+    "numeric_columns": 40,
+    "non_numeric_columns": [
+      "proto",
+      "service",
+      "state",
+      "attack_cat"
+    ],
+    "label_counts": {
+      "Normal": 37000,
+      "Generic": 18871,
+      "Exploits": 11132,
+      "Fuzzers": 6062,
+      "DoS": 4089,
+      "Reconnaissance": 3496,
+      "Analysis": 677,
+      "Backdoor": 583,
+      "Shellcode": 378,
+      "Worms": 44
+    },
+    "imbalance_ratio_majority_to_minority": 840.9090909090909,
+    "missing_values_total": 0,
+    "columns_with_missing": [],
+    "infinite_values_total": 0,
+    "exact_duplicate_rows": 26387,
+    "constant_columns": []
+  },
+  "unsw_nb15_cross_partition_identical_rows": 8421,
+  "unsw_nb15_temporal": "partition files contain no IPs or timestamps; UNSW-NB15_1..4.csv contain srcip, sport, dstip, dsport, Stime, Ltime",
+  "ton_iot_network_train_test": {
+    "rows": 211043,
+    "columns": 44,
+    "numeric_columns": 17,
+    "non_numeric_columns": [
+      "src_ip",
+      "dst_ip",
+      "proto",
+      "service",
+      "conn_state",
+      "dns_query",
+      "dns_AA",
+      "dns_RD",
+      "dns_RA",
+      "dns_rejected",
+      "ssl_version",
+      "ssl_cipher",
+      "ssl_resumed",
+      "ssl_established",
+      "ssl_subject",
+      "ssl_issuer",
+      "http_trans_depth",
+      "http_method",
+      "http_uri",
+      "http_version",
+      "http_user_agent",
+      "http_orig_mime_types",
+      "http_resp_mime_types",
+      "weird_name",
+      "weird_addl",
+      "weird_notice",
+      "type"
+    ],
+    "label_counts": {
+      "normal": 50000,
+      "backdoor": 20000,
+      "ddos": 20000,
+      "dos": 20000,
+      "injection": 20000,
+      "password": 20000,
+      "ransomware": 20000,
+      "scanning": 20000,
+      "xss": 20000,
+      "mitm": 1043
+    },
+    "imbalance_ratio_majority_to_minority": 47.93863854266539,
+    "missing_values_total": 0,
+    "columns_with_missing": [],
+    "infinite_values_total": 0,
+    "exact_duplicate_rows": 20569,
+    "constant_columns": [],
+    "dash_placeholder_share": 0.47220676268903405
+  },
+  "ton_iot_temporal": "train_test_network.csv has src/dst IP and port but no timestamp column"
+}

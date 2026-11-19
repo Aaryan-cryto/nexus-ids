@@ -49,6 +49,8 @@ def curves(hists: dict[str, dict], key: str, title: str, fname: str, ylabel: str
     ax[0].set_title(f"{title} - train"); ax[1].set_title(f"{title} - validation")
     for a in ax:
         a.set_xlabel("epoch"); a.set_ylabel(ylabel); a.legend(fontsize=8)
+        if key == "loss":
+            a.set_yscale("log")  # mini-batch methods differ by orders of magnitude from full-batch GD
     fig.tight_layout(); fig.savefig(FIG / fname, dpi=130); plt.close(fig)
 
 

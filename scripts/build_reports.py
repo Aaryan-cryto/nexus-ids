@@ -137,6 +137,19 @@ def main() -> None:
                                                 "throughput_cpu_flows_per_s", "single_flow_latency_ms_p50"], ".2f"),
            "\n\n### All runs incl. ablations\n", md(cic, ["run", "macro_f1", "macro_f1_support50", "attack_auroc", "fpr", "detection_rate", "description"]),
            "\n\n### Per-class F1 (test)\n", per_class_f1("cicids2017", main_runs).to_markdown(floatfmt=".3f")]
+    # ---- seed variability: base run (seed 42) + seeds 1..3
+    agg = []
+    for base in ("random_forest", "mlp", "cnn1d", "resnet1d"):
+        names = [base] + [f"{base}_seed{s}" for s in (1, 2, 3)]
+        sub = cic[cic["run"].isin(names)]
+        if len(sub) >= 2:
+            row = {"model": base, "n_seeds": len(sub)}
+            for mtr in ("macro_f1", "macro_f1_support50", "weighted_f1", "attack_auroc", "fpr", "detection_rate"):
+                row[f"{mtr}_mean"] = sub[mtr].mean(); row[f"{mtr}_std"] = sub[mtr].std(ddof=1)
+            agg.append(row)
+    if agg:
+        sa = pd.DataFrame(agg); sa.to_csv(RES / "seed_variability_cicids2017.csv", index=False)
+        out += ["\n\n### Seed variability (mean ± sample std over seeds 42, 1, 2, 3)\n", sa.to_markdown(index=False, floatfmt=".4f")]
     for ds in ("unsw_nb15", "ton_iot"):
         t = flow_table(ds)
         if len(t):

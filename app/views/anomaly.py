@@ -9,7 +9,7 @@ from lib import ART, CLASS_COLORS, get_analyzer, load_json, page_setup, require_
 page_setup("Anomaly Detection", "Variational autoencoder trained on BENIGN training flows only; score = reconstruction error.")
 res = require_result()
 f = res.flows.copy()
-an = get_analyzer(st.session_state.get("flow_model", "mlp"))
+an = get_analyzer(st.session_state.get("flow_model"))
 thr = an.vae_thr
 st.markdown(f"**Threshold** = {thr:.4f}: the 99th percentile of benign *validation* scores (target false-positive rate 1 %). "
             "It was fixed before any test data was seen.")

@@ -29,3 +29,5 @@ artifacts/**/*.tmp
 logs/
 outputs/
 reports/data/*.parquet
+.claude/
+docs/presentation/node_modules/

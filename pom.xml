@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Maven build for NEXUS-IDS (the PBL requires a CMake-, Maven- or Gradle-based repository).
+  The implementation language is Python; Maven orchestrates the reproducible lifecycle by calling the
+  project's Python entry points through exec-maven-plugin.
+
+    mvn validate                       check the Python environment (.venv) and package import
+    mvn test                           run the pytest suite (unit, gradient, integration, acceptance)
+    mvn exec:exec@prepare              clean CIC-IDS2017 + build cached tensors
+    mvn exec:exec@train-flow           train flow-level models (main group)
+    mvn exec:exec@train-sequence       train sequence models + LSTM-AE
+    mvn exec:exec@train-generative     VAE / cWGAN-GP experiments
+    mvn exec:exec@fundamentals         NumPy fundamentals experiments
+    mvn exec:exec@reports              rebuild result tables and figures from saved evaluations
+    mvn exec:exec@app                  launch the Streamlit dashboard
+
+  Override the interpreter with -Dpython=/path/to/python (default: .venv/bin/python).
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>edu.pbl.nexusids</groupId>
+  <artifactId>nexus-ids</artifactId>
+  <version>1.0.0</version>
+  <packaging>pom</packaging>
+  <name>NEXUS-IDS</name>
+  <description>Deep-learning network intrusion detection and attack-sequence analyzer (PBL Project 15)</description>
+
+  <properties>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <python>${project.basedir}/.venv/bin/python</python>
+    <exec.plugin.version>3.5.0</exec.plugin.version>
+  </properties>
+
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>org.codehaus.mojo</groupId>
+        <artifactId>exec-maven-plugin</artifactId>
+        <version>${exec.plugin.version}</version>
+        <configuration>
+          <executable>${python}</executable>
+          <workingDirectory>${project.basedir}</workingDirectory>
+        </configuration>
+        <executions>
+          <execution>
+            <id>check-python</id>
+            <phase>validate</phase>
+            <goals><goal>exec</goal></goals>
+            <configuration>
+              <arguments><argument>-c</argument><argument>import nexus_ids, torch; print("nexus_ids", nexus_ids.__version__, "torch", torch.__version__, "mps", torch.backends.mps.is_available())</argument></arguments>
+            </configuration>
+          </execution>
+          <execution>
+            <id>pytest</id>
+            <phase>test</phase>
+            <goals><goal>exec</goal></goals>
+            <configuration>
+              <arguments><argument>-m</argument><argument>pytest</argument><argument>-q</argument></arguments>
+            </configuration>
+          </execution>
+          <execution>
+            <id>prepare</id>
+            <goals><goal>exec</goal></goals>
+            <configuration><arguments><argument>-m</argument><argument>nexus_ids.cli</argument><argument>prepare</argument></arguments></configuration>
+          </execution>
+          <execution>
+            <id>train-flow</id>
+            <goals><goal>exec</goal></goals>
+            <configuration><arguments><argument>scripts/train_flow_models.py</argument><argument>--group</argument><argument>all</argument></arguments></configuration>
+          </execution>
+          <execution>
+            <id>train-sequence</id>
+            <goals><goal>exec</goal></goals>
+            <configuration><arguments><argument>scripts/train_sequence_models.py</argument></arguments></configuration>
+          </execution>
+          <execution>
+            <id>train-generative</id>
+            <goals><goal>exec</goal></goals>
+            <configuration><arguments><argument>scripts/train_generative.py</argument></arguments></configuration>
+          </execution>
+          <execution>
+            <id>fundamentals</id>
+            <goals><goal>exec</goal></goals>
+            <configuration><arguments><argument>scripts/run_fundamentals.py</argument></arguments></configuration>
+          </execution>
+          <execution>
+            <id>reports</id>
+            <goals><goal>exec</goal></goals>
+            <configuration><arguments><argument>scripts/build_reports.py</argument></arguments></configuration>
+          </execution>
+          <execution>
+            <id>app</id>
+            <goals><goal>exec</goal></goals>
+            <configuration><arguments><argument>-m</argument><argument>streamlit</argument><argument>run</argument><argument>app/Home.py</argument></arguments></configuration>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
+  </build>
+</project>

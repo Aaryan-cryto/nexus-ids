@@ -1,0 +1,335 @@
+{
+  "models": [
+    "mlp",
+    "cnn1d",
+    "resnet1d"
+  ],
+  "mlp": {
+    "clean": {
+      "macro_f1": 0.7657794676518694,
+      "detection_rate": 0.9996453826738146,
+      "fpr": 0.0008110836341836487
+    },
+    "noise_sigma_0.1": {
+      "macro_f1": 0.763942992411025,
+      "detection_rate": 0.9995619433029475,
+      "fpr": 0.0009168771516858638
+    },
+    "noise_sigma_0.3": {
+      "macro_f1": 0.7208766507457003,
+      "detection_rate": 0.9967458645361814,
+      "fpr": 0.0029137297945401727
+    },
+    "noise_sigma_0.5": {
+      "macro_f1": 0.5611894216451984,
+      "detection_rate": 0.971067398151818,
+      "fpr": 0.019311725007383505
+    },
+    "noise_sigma_1.0": {
+      "macro_f1": 0.3498029758870451,
+      "detection_rate": 0.845762322952085,
+      "fpr": 0.12468647650281896
+    },
+    "missing_0.1": {
+      "macro_f1": 0.5780854921267227,
+      "detection_rate": 0.9477043743090177,
+      "fpr": 0.006356427176591421
+    },
+    "missing_0.3": {
+      "macro_f1": 0.3615080685245079,
+      "detection_rate": 0.6764638394626504,
+      "fpr": 0.03116500703086085
+    },
+    "missing_0.5": {
+      "macro_f1": 0.23195765700483703,
+      "detection_rate": 0.4222240764304637,
+      "fpr": 0.052323710531303864
+    },
+    "fgsm_eps_0.05": {
+      "macro_f1": 0.7431440240560674,
+      "detection_rate": 0.9974550991885521,
+      "fpr": 0.0008110836341836487
+    },
+    "fgsm_eps_0.1": {
+      "macro_f1": 0.5808185703243911,
+      "detection_rate": 0.9737791777050001,
+      "fpr": 0.0008110836341836487
+    },
+    "fgsm_eps_0.25": {
+      "macro_f1": 0.2915475742541347,
+      "detection_rate": 0.34329043159014583,
+      "fpr": 0.0008110836341836487
+    },
+    "fgsm_eps_0.5": {
+      "macro_f1": 0.13484393758021548,
+      "detection_rate": 0.19566532468345188,
+      "fpr": 0.0008110836341836487
+    }
+  },
+  "cnn1d": {
+    "clean": {
+      "macro_f1": 0.8533269475604276,
+      "detection_rate": 0.9964329668954296,
+      "fpr": 0.00044521438615515504
+    },
+    "noise_sigma_0.1": {
+      "macro_f1": 0.8505174438231103,
+      "detection_rate": 0.9955151338158911,
+      "fpr": 0.0004584385758429319
+    },
+    "noise_sigma_0.3": {
+      "macro_f1": 0.7205739101833681,
+      "detection_rate": 0.8583408081103069,
+      "fpr": 0.000670025610847362
+    },
+    "noise_sigma_0.5": {
+      "macro_f1": 0.4647438883097795,
+      "detection_rate": 0.33375748346857464,
+      "fpr": 0.001551638256699154
+    },
+    "noise_sigma_1.0": {
+      "macro_f1": 0.11817000848441814,
+      "detection_rate": 0.046872066584617955,
+      "fpr": 0.015811722803351892
+    },
+    "missing_0.1": {
+      "macro_f1": 0.623772529348264,
+      "detection_rate": 0.6209140783078495,
+      "fpr": 0.0012034012615876962
+    },
+    "missing_0.3": {
+      "macro_f1": 0.21457201345679075,
+      "detection_rate": 0.1047164104382653,
+      "fpr": 0.003244334536734595
+    },
+    "missing_0.5": {
+      "macro_f1": 0.10531408398201209,
+      "detection_rate": 0.025657606541646675,
+      "fpr": 0.004690179275931534
+    },
+    "fgsm_eps_0.05": {
+      "macro_f1": 0.793454429181293,
+      "detection_rate": 0.9915934833851353,
+      "fpr": 0.00044521438615515504
+    },
+    "fgsm_eps_0.1": {
+      "macro_f1": 0.721733749131926,
+      "detection_rate": 0.9627860405932539,
+      "fpr": 0.00044521438615515504
+    },
+    "fgsm_eps_0.25": {
+      "macro_f1": 0.22506835409714576,
+      "detection_rate": 0.3209078203550345,
+      "fpr": 0.00044521438615515504
+    },
+    "fgsm_eps_0.5": {
+      "macro_f1": 0.13674079533822525,
+      "detection_rate": 0.2390329376916498,
+      "fpr": 0.00044521438615515504
+    }
+  },
+  "resnet1d": {
+    "clean": {
+      "macro_f1": 0.9207012780793075,
+      "detection_rate": 0.9964746865808631,
+      "fpr": 0.0010799754911684453
+    },
+    "noise_sigma_0.1": {
+      "macro_f1": 0.922033097391984,
+      "detection_rate": 0.9957445920857757,
+      "fpr": 0.0006568014211595851
+    },
+    "noise_sigma_0.3": {
+      "macro_f1": 0.6942507743725908,
+      "detection_rate": 0.8137424643818185,
+      "fpr": 0.0032972312954857026
+    },
+    "noise_sigma_0.5": {
+      "macro_f1": 0.41597580597855305,
+      "detection_rate": 0.3634201798118442,
+      "fpr": 0.010425069537197441
+    },
+    "noise_sigma_1.0": {
+      "macro_f1": 0.13933971069140533,
+      "detection_rate": 0.09040655833455016,
+      "fpr": 0.03488982045958467
+    },
+    "missing_0.1": {
+      "macro_f1": 0.5505320380910486,
+      "detection_rate": 0.66880827718559,
+      "fpr": 0.005465998404281111
+    },
+    "missing_0.3": {
+      "macro_f1": 0.27143501423602,
+      "detection_rate": 0.1660234881828991,
+      "fpr": 0.012831872060372835
+    },
+    "missing_0.5": {
+      "macro_f1": 0.13050020712329388,
+      "detection_rate": 0.059158513944804855,
+      "fpr": 0.014057313638106824
+    },
+    "fgsm_eps_0.05": {
+      "macro_f1": 0.8539460780503837,
+      "detection_rate": 0.9879638707524145,
+      "fpr": 0.0010799754911684453
+    },
+    "fgsm_eps_0.1": {
+      "macro_f1": 0.6769930545766368,
+      "detection_rate": 0.8531884269592608,
+      "fpr": 0.0010799754911684453
+    },
+    "fgsm_eps_0.25": {
+      "macro_f1": 0.3542939343270788,
+      "detection_rate": 0.26721458520202757,
+      "fpr": 0.0010799754911684453
+    },
+    "fgsm_eps_0.5": {
+      "macro_f1": 0.10270631065431374,
+      "detection_rate": 0.06937983687602996,
+      "fpr": 0.0010799754911684453
+    }
+  },
+  "error_analysis_mlp": {
+    "n_errors": 264,
+    "error_rate": 0.0009607126741291721,
+    "top_confusions": [
+      {
+        "true": "BENIGN",
+        "pred": "PortScan",
+        "count": 105
+      },
+      {
+        "true": "DoS",
+        "pred": "WebAttack",
+        "count": 63
+      },
+      {
+        "true": "BENIGN",
+        "pred": "DoS",
+        "count": 37
+      },
+      {
+        "true": "BENIGN",
+        "pred": "WebAttack",
+        "count": 16
+      },
+      {
+        "true": "BENIGN",
+        "pred": "Heartbleed",
+        "count": 10
+      },
+      {
+        "true": "PortScan",
+        "pred": "BENIGN",
+        "count": 10
+      },
+      {
+        "true": "BENIGN",
+        "pred": "BruteForce",
+        "count": 6
+      },
+      {
+        "true": "BENIGN",
+        "pred": "Botnet",
+        "count": 5
+      },
+      {
+        "true": "DoS",
+        "pred": "BENIGN",
+        "count": 4
+      },
+      {
+        "true": "BENIGN",
+        "pred": "Infiltration",
+        "count": 3
+      },
+      {
+        "true": "Infiltration",
+        "pred": "BENIGN",
+        "count": 3
+      },
+      {
+        "true": "BENIGN",
+        "pred": "DDoS",
+        "count": 2
+      }
+    ],
+    "errors_by_day": {
+      "friday": 0.00141,
+      "monday": 0.00064,
+      "thursday": 0.0011,
+      "tuesday": 0.00061,
+      "wednesday": 0.001
+    },
+    "error_rate_attempted_vs_not": {
+      "attempted_flows_relabelled_benign": 0.06755126658624849,
+      "other_flows": 0.0007592155259575058
+    },
+    "false_alarms_on_attempted_share": 0.30434782608695654,
+    "errors_by_fine_label": {
+      "BENIGN": {
+        "mean": 0.0008,
+        "sum": 184
+      },
+      "Botnet": {
+        "mean": 0.0,
+        "sum": 0
+      },
+      "DDoS": {
+        "mean": 0.0,
+        "sum": 0
+      },
+      "DoS GoldenEye": {
+        "mean": 0.0218,
+        "sum": 67
+      },
+      "DoS Hulk": {
+        "mean": 0.0,
+        "sum": 0
+      },
+      "DoS Slowhttptest": {
+        "mean": 0.0,
+        "sum": 0
+      },
+      "DoS Slowloris": {
+        "mean": 0.0,
+        "sum": 0
+      },
+      "FTP-Patator": {
+        "mean": 0.0,
+        "sum": 0
+      },
+      "Heartbleed": {
+        "mean": 0.0,
+        "sum": 0
+      },
+      "Infiltration": {
+        "mean": 0.4286,
+        "sum": 3
+      },
+      "Infiltration - Portscan": {
+        "mean": 0.0206,
+        "sum": 10
+      },
+      "Portscan": {
+        "mean": 0.0,
+        "sum": 0
+      },
+      "SSH-Patator": {
+        "mean": 0.0,
+        "sum": 0
+      },
+      "Web Attack - Brute Force": {
+        "mean": 0.0,
+        "sum": 0
+      },
+      "Web Attack - XSS": {
+        "mean": 0.0,
+        "sum": 0
+      }
+    },
+    "median_confidence_correct": 0.9999673366546631,
+    "median_confidence_errors": 0.8373136520385742
+  }
+}

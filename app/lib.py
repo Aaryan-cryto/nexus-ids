@@ -15,7 +15,7 @@ import streamlit as st
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from nexus_ids.inference.service import AnalysisResult, NexusAnalyzer  # noqa: E402
+from nexus_ids.inference.service import AnalysisResult, NexusAnalyzer, deployment_config  # noqa: E402
 
 ART = ROOT / "artifacts" / "cicids2017"
 DEMO = ROOT / "data" / "demo"
@@ -45,7 +45,7 @@ def page_setup(title: str, caption: str = "") -> None:
 
 
 @st.cache_resource(show_spinner="Loading checkpoints...")
-def get_analyzer(flow_model: str = "mlp") -> NexusAnalyzer:
+def get_analyzer(flow_model: str | None = None) -> NexusAnalyzer:
     return NexusAnalyzer.load(flow_model=flow_model, device="auto")
 
 
@@ -55,8 +55,10 @@ def demo_files() -> dict[str, Path]:
 
 def available_flow_models() -> list[str]:
     runs = ART / "runs"
-    order = ["mlp", "cnn1d", "resnet1d", "inception1d", "mlp_focal"]
-    have = [r for r in order if (runs / r / "best.pt").exists()]
+    dep = deployment_config().get("flow_model")
+    order = list(dict.fromkeys([dep] if dep else []) ) + ["mlp", "cnn1d", "resnet1d", "inception1d", "mlp_focal",
+                                                         "mlp_random_oversampled", "mlp_gan_augmented"]
+    have = list(dict.fromkeys(r for r in order if r and (runs / r / "best.pt").exists()))
     return have or ["mlp"]
 
 

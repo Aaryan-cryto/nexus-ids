@@ -28,13 +28,20 @@ from nexus_ids.data.preprocess import FlowPreprocessor
 from nexus_ids.explainability.explain import anomaly_feature_explanation, integrated_gradients, top_attributions
 from nexus_ids.models.flow_models import build_flow_model
 from nexus_ids.models.generative import TabularVAE
-from nexus_ids.models.sequence_models import RecurrentTagger
+from nexus_ids.models.sequence_models import RecurrentTagger, TransformerTagger
 from nexus_ids.sequences.builder import SequenceConfig, assign_sessions, build_windows, relational_features
 from nexus_ids.threat_intel.attack_mapping import map_label
 from nexus_ids.training.engine import load_checkpoint, predict_proba, predict_sequences
 from nexus_ids.utils import get_device, load_json, path
 
 log = logging.getLogger(__name__)
+
+
+def deployment_config() -> dict[str, Any]:
+    import yaml
+
+    p = path("configs/deployment.yaml")
+    return yaml.safe_load(p.read_text()) if p.exists() else {}
 
 
 @dataclass
@@ -68,7 +75,7 @@ def normalise_columns(df: pd.DataFrame) -> pd.DataFrame:
 
 
 class NexusAnalyzer:
-    def __init__(self, art: Path, flow_model: str = "mlp", device: str = "auto"):
+    def __init__(self, art: Path, flow_model: str = "mlp", device: str = "auto", seq_model: str = "lstm"):
         self.art = art
         self.dev = get_device(device)
         self.pre = FlowPreprocessor.load(art / "preprocessor.json")
@@ -84,15 +91,20 @@ class NexusAnalyzer:
             self.vae.load_state_dict(ck["state_dict"]); self.vae.to(self.dev).eval()
             self.vae_thr = load_json(art / "vae" / "threshold.json")["threshold_recon"]
         self.seq_model, self.seq_schema = None, None
-        if (art / "seq_runs" / "lstm" / "best.pt").exists():
-            ck = load_checkpoint(art / "seq_runs" / "lstm" / "best.pt")
-            self.seq_model = RecurrentTagger(**ck["config"])
+        self.seq_model_name = seq_model
+        if (art / "seq_runs" / seq_model / "best.pt").exists():
+            ck = load_checkpoint(art / "seq_runs" / seq_model / "best.pt")
+            cls = TransformerTagger if ck["model_class"] == "TransformerTagger" else RecurrentTagger
+            self.seq_model = cls(**ck["config"])
             self.seq_model.load_state_dict(ck["state_dict"]); self.seq_model.to(self.dev).eval()
             self.seq_schema = load_json(art / "sequence_schema.json")
 
     @classmethod
-    def load(cls, flow_model: str = "mlp", device: str = "auto") -> "NexusAnalyzer":
-        return cls(path("artifacts/cicids2017"), flow_model, device)
+    def load(cls, flow_model: str | None = None, device: str = "auto", seq_model: str | None = None) -> "NexusAnalyzer":
+        """Defaults come from configs/deployment.yaml (models chosen on VALIDATION data)."""
+        dep = deployment_config()
+        return cls(path("artifacts/cicids2017"), flow_model or dep.get("flow_model", "mlp"), device,
+                   seq_model or dep.get("sequence_model_run", "lstm"))
 
     def _load_flow(self, name: str) -> torch.nn.Module:
         ck = load_checkpoint(self.art / "runs" / name / "best.pt")
@@ -104,7 +116,7 @@ class NexusAnalyzer:
 
     @property
     def status(self) -> dict[str, Any]:
-        return {"flow_model": self.flow_model_name, "device": str(self.dev), "vae_loaded": self.vae is not None,
+        return {"flow_model": self.flow_model_name, "sequence_model": self.seq_model_name, "device": str(self.dev), "vae_loaded": self.vae is not None,
                 "vae_threshold": self.vae_thr, "sequence_model_loaded": self.seq_model is not None,
                 "n_features": self.pre.n_features, "classes": self.classes}
 

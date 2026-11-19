@@ -1,0 +1,245 @@
+{
+  "vae_anomaly": {
+    "train_benign_flows": 300000,
+    "threshold": 0.12549813091754913,
+    "test": {
+      "threshold": 0.12549813091754913,
+      "detection_rate": 0.46711445795698703,
+      "false_positive_rate": 0.009569905270721202,
+      "false_negative_rate": 0.532885542043013,
+      "precision": 0.9116186288878033,
+      "binary_f1": 0.6177123705225991,
+      "tp": 22393,
+      "tn": 224686,
+      "fp": 2171,
+      "fn": 25546,
+      "auroc": 0.9853109622771842,
+      "pr_auc": 0.8865496504392477,
+      "dr_at_fpr_0.001": 0.0162915371618098,
+      "dr_at_fpr_0.01": 0.48157032895971963
+    },
+    "test_auroc_recon_plus_kl": 0.977643446396341,
+    "per_class_detection_rate": {
+      "DoS": 0.23327014218009479,
+      "DDoS": 1.0,
+      "PortScan": 0.7596491228070176,
+      "BruteForce": 0.0362453531598513,
+      "WebAttack": 0.7333333333333333,
+      "Botnet": 0.047619047619047616,
+      "Infiltration": 0.8571428571428571,
+      "Heartbleed": 1.0
+    }
+  },
+  "vae_generator_quality_benign": {
+    "n_real_train": 300000,
+    "n_real_heldout": 226857,
+    "n_synth": 3000,
+    "w1_real_vs_synth": 0.1096251629964662,
+    "w1_real_vs_real_floor": 0.022316624498165707,
+    "corr_gap_real_vs_synth": 0.08508914395726117,
+    "corr_gap_real_vs_real": 0.04423185606098979,
+    "c2st_auroc": 0.8054548888888889,
+    "coverage": 0.3443333333333333,
+    "precision": 0.29333333333333333,
+    "median_nn_dist_synth_to_train": 1.594113290309906,
+    "median_nn_dist_realtest_to_train": 0.3426034450531006,
+    "share_synth_exact_copies": 0.0
+  },
+  "hybrid_mlp_or_vae": {
+    "mlp_only": {
+      "threshold": 0.5,
+      "detection_rate": 0.9996453826738146,
+      "false_positive_rate": 0.0008110836341836487,
+      "false_negative_rate": 0.00035461732618536057,
+      "precision": 0.9961751132914813,
+      "binary_f1": 0.9979072309854755,
+      "tp": 47922,
+      "tn": 226673,
+      "fp": 184,
+      "fn": 17,
+      "auroc": 0.9994171495198154,
+      "pr_auc": 0.9958837164101064,
+      "dr_at_fpr_0.001": 0.9996454497212122,
+      "dr_at_fpr_0.01": 0.999648643867868
+    },
+    "vae_only": {
+      "threshold": 0.5,
+      "detection_rate": 0.46711445795698703,
+      "false_positive_rate": 0.009569905270721202,
+      "false_negative_rate": 0.532885542043013,
+      "precision": 0.9116186288878033,
+      "binary_f1": 0.6177123705225991,
+      "tp": 22393,
+      "tn": 224686,
+      "fp": 2171,
+      "fn": 25546,
+      "auroc": 0.7287722763431329,
+      "pr_auc": 0.5187937491710537,
+      "dr_at_fpr_0.001": 0.04881077134442571,
+      "dr_at_fpr_0.01": 0.4673458637514608
+    },
+    "mlp_or_vae": {
+      "threshold": 0.5,
+      "detection_rate": 0.999707962201965,
+      "false_positive_rate": 0.009971039024583768,
+      "false_negative_rate": 0.0002920377980350028,
+      "precision": 0.954928567158826,
+      "binary_f1": 0.9768053319201843,
+      "tp": 47925,
+      "tn": 224595,
+      "fp": 2262,
+      "fn": 14,
+      "auroc": 0.9948684615886907,
+      "pr_auc": 0.9547006388070264,
+      "dr_at_fpr_0.001": 0.10026116232592891,
+      "dr_at_fpr_0.01": 0.9997079707448459
+    },
+    "vae_catches_mlp_misses": 3,
+    "mlp_misses": 17
+  },
+  "zero_day_leave_one_family_out": {
+    "PortScan": {
+      "test_flows": 570,
+      "supervised_detects_as_attack": 0.014035087719298246,
+      "vae_detects": 0.7596491228070176,
+      "either": 0.7736842105263158
+    },
+    "BruteForce": {
+      "test_flows": 1076,
+      "supervised_detects_as_attack": 0.5037174721189591,
+      "vae_detects": 0.0362453531598513,
+      "either": 0.5223048327137546
+    },
+    "Botnet": {
+      "test_flows": 105,
+      "supervised_detects_as_attack": 0.0,
+      "vae_detects": 0.047619047619047616,
+      "either": 0.047619047619047616
+    },
+    "WebAttack": {
+      "test_flows": 15,
+      "supervised_detects_as_attack": 0.0,
+      "vae_detects": 0.7333333333333333,
+      "either": 0.7333333333333333
+    },
+    "DDoS": {
+      "test_flows": 14515,
+      "supervised_detects_as_attack": 0.40062004822597314,
+      "vae_detects": 1.0,
+      "either": 1.0
+    }
+  },
+  "gan_target_classes": {
+    "PortScan": 5660,
+    "BruteForce": 4857,
+    "WebAttack": 75,
+    "Botnet": 551
+  },
+  "gan_excluded_classes": {
+    "Infiltration": "21 real training flows (< 50): too few to learn a distribution",
+    "Heartbleed": "8 real training flows (< 50): too few to learn a distribution"
+  },
+  "gan_quality": {
+    "PortScan": {
+      "n_real_train": 5660,
+      "n_real_heldout": 2047,
+      "n_synth": 5000,
+      "w1_real_vs_synth": 0.3760525473355344,
+      "w1_real_vs_real_floor": 0.022704652025875936,
+      "corr_gap_real_vs_synth": 0.2682117008851544,
+      "corr_gap_real_vs_real": 0.05945618833218645,
+      "c2st_auroc": 0.9731493106907078,
+      "coverage": 0.0009770395701025891,
+      "precision": 0.0006666666666666666,
+      "median_nn_dist_synth_to_train": 3.529553532600403,
+      "median_nn_dist_realtest_to_train": 0.049551207572221756,
+      "share_synth_exact_copies": 0.0,
+      "label_validity_rf_trained_on_real": 0.6506,
+      "physical_violation_rate_synth": 0.6096,
+      "physical_violation_rate_real": 0.0
+    },
+    "BruteForce": {
+      "n_real_train": 4857,
+      "n_real_heldout": 2076,
+      "n_synth": 5000,
+      "w1_real_vs_synth": 0.21779236604451538,
+      "w1_real_vs_real_floor": 0.01444448121450644,
+      "corr_gap_real_vs_synth": 0.42230441463683704,
+      "corr_gap_real_vs_real": 0.10576428420723546,
+      "c2st_auroc": 0.9831281254524598,
+      "coverage": 0.0019267822736030828,
+      "precision": 0.0,
+      "median_nn_dist_synth_to_train": 3.0956190824508667,
+      "median_nn_dist_realtest_to_train": 0.028818887658417225,
+      "share_synth_exact_copies": 0.0,
+      "label_validity_rf_trained_on_real": 0.105,
+      "physical_violation_rate_synth": 0.0024,
+      "physical_violation_rate_real": 0.0
+    },
+    "WebAttack": {
+      "n_real_train": 75,
+      "n_real_heldout": 29,
+      "n_synth": 5000,
+      "w1_real_vs_synth": 0.2014033804157284,
+      "w1_real_vs_real_floor": 0.08349218846007442,
+      "corr_gap_real_vs_synth": 0.32505933266507725,
+      "corr_gap_real_vs_real": 0.16238725783907001,
+      "c2st_auroc": 0.5921521997621879,
+      "coverage": 0.13793103448275862,
+      "precision": 0.06366666666666666,
+      "median_nn_dist_synth_to_train": 2.4421634674072266,
+      "median_nn_dist_realtest_to_train": 0.0127605851739645,
+      "share_synth_exact_copies": 0.0,
+      "label_validity_rf_trained_on_real": 0.0016,
+      "physical_violation_rate_synth": 0.153,
+      "physical_violation_rate_real": 0.0
+    },
+    "Botnet": {
+      "n_real_train": 551,
+      "n_real_heldout": 185,
+      "n_synth": 5000,
+      "w1_real_vs_synth": 0.1841033525089834,
+      "w1_real_vs_real_floor": 0.04200750347215591,
+      "corr_gap_real_vs_synth": 0.4095888047857279,
+      "corr_gap_real_vs_real": 0.03582893623224711,
+      "c2st_auroc": 0.7273922571219867,
+      "coverage": 0.02702702702702703,
+      "precision": 0.01,
+      "median_nn_dist_synth_to_train": 1.8719593286514282,
+      "median_nn_dist_realtest_to_train": 0.0507313534617424,
+      "share_synth_exact_copies": 0.0,
+      "label_validity_rf_trained_on_real": 0.0,
+      "physical_violation_rate_synth": 0.0004,
+      "physical_violation_rate_real": 0.0
+    }
+  },
+  "augmentation_comparison_real_test": {
+    "mlp": {
+      "macro_f1": 0.7657794676518694,
+      "per_class_f1": {
+        "PortScan": 0.9068825910931174,
+        "BruteForce": 0.9972196478220574,
+        "WebAttack": 0.27522935779816515,
+        "Botnet": 0.9767441860465116
+      }
+    },
+    "mlp_random_oversampled": {
+      "macro_f1": 0.8781026388422872,
+      "per_class_f1": {
+        "PortScan": 0.9443507588532883,
+        "BruteForce": 0.9944547134935305,
+        "WebAttack": 0.7692307692307693,
+        "Botnet": 1.0
+      }
+    },
+    "mlp_gan_augmented": {
+      "macro_f1": 0.8797130898835552,
+      "per_class_f1": {
+        "PortScan": 0.9076175040518638,
+        "BruteForce": 0.9935364727608494,
+        "WebAttack": 0.7142857142857143,
+        "Botnet": 0.9459459459459459
+      }
+    }
+  }
+}

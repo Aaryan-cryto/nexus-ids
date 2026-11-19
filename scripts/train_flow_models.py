@@ -70,7 +70,16 @@ def secondary_runs() -> list[FlowRun]:
     return out
 
 
-GROUPS = {"main": main_runs, "mlp_arch": mlp_arch_runs, "ablations": ablation_runs, "secondary": secondary_runs}
+def seed_runs() -> list[FlowRun]:
+    """Repeat the main models with 3 further seeds: rare classes (1-15 test flows) make single-seed macro-F1 noisy."""
+    out = []
+    for seed in (1, 2, 3):
+        for name in ("mlp", "cnn1d", "resnet1d", "random_forest"):
+            out.append(FlowRun(f"{name}_seed{seed}", name, train_kwargs={"seed": seed}, description=f"{name}, seed {seed}"))
+    return out
+
+
+GROUPS = {"main": main_runs, "seeds": seed_runs, "mlp_arch": mlp_arch_runs, "ablations": ablation_runs, "secondary": secondary_runs}
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()

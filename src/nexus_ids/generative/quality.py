@@ -85,6 +85,6 @@ def quality_report(real_tr: np.ndarray, real_te: np.ndarray, synth: np.ndarray, 
         "w1_real_vs_synth": marginal_w1(r_te, s), "w1_real_vs_real_floor": marginal_w1(r_tr[:half], r_tr[half:]) if half > 5 else float("nan"),
         "corr_gap_real_vs_synth": corr_gap(r_te, s), "corr_gap_real_vs_real": corr_gap(r_tr[:half], r_tr[half:]) if half > 5 else float("nan"),
         "c2st_auroc": c2st_auc(r_te, s, seed) if len(r_te) >= 20 else float("nan"),
-        **coverage_precision(r_te, s) if len(r_te) > 6 else {},
+        **(coverage_precision(r_te, s) if len(r_te) > 6 else {}),
         **memorisation(r_tr, r_te, s),
     }

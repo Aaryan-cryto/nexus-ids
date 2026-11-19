@@ -146,8 +146,8 @@ def main() -> None:
             fc = cfg["flow_models"]
             m = build_flow_model("mlp", n_features=xtr.shape[1], n_classes=len(classes), hidden=tuple(fc["mlp"]["hidden"]),
                                  dropout=fc["mlp"]["dropout"], batch_norm=fc["mlp"]["batch_norm"])
-            train_flow_classifier(m, xtr[keep], ytr[keep], xva[yva != k], yva[yva != k], rd, dev, epochs=15, batch_size=fc["batch_size"],
-                                  lr=fc["lr"], patience=4, seed=cfg["seed"])
+            train_flow_classifier(m, xtr[keep], ytr[keep], xva[yva != k], yva[yva != k], rd, dev, epochs=fc["epochs"],
+                                  batch_size=fc["batch_size"], lr=fc["lr"], patience=fc["patience"], seed=cfg["seed"])
             np.save(rd / "test_proba.npy", predict_proba(m, xte, dev))
         p = np.load(rd / "test_proba.npy")
         tgt = yte == k

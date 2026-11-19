@@ -19,7 +19,7 @@ from typing import Any, Callable
 
 import numpy as np
 import torch
-from sklearn.metrics import f1_score
+from sklearn.metrics import f1_score, precision_recall_fscore_support
 from torch import nn
 from torch.utils.data import DataLoader, TensorDataset
 
@@ -81,12 +81,16 @@ def train_flow_classifier(
     else:  # sgd / momentum / nesterov  (PBL item 5 comparisons at full scale)
         opt = torch.optim.SGD(model.parameters(), lr=lr, momentum=0.0 if optimizer == "sgd" else momentum,
                               nesterov=optimizer == "nesterov", weight_decay=weight_decay)
-    sched = torch.optim.lr_scheduler.ReduceLROnPlateau(opt, mode="max", factor=0.5, patience=1)
+    # Model selection / LR schedule use the VALIDATION OBJECTIVE (same class-weighted loss as training).
+    # Validation macro-F1 is logged but not used for selection: with 2 Heartbleed and 8 Infiltration validation
+    # flows it jumps by ~0.1 per single prediction and picked under-trained epochs.
+    sched = torch.optim.lr_scheduler.ReduceLROnPlateau(opt, mode="min", factor=0.5, patience=2)
     g = torch.Generator().manual_seed(seed)
     loader = DataLoader(TensorDataset(torch.from_numpy(x_tr), torch.from_numpy(y_tr).long()), batch_size=batch_size,
                         shuffle=True, generator=g, drop_last=False)
-    hist: dict[str, list[float]] = {"train_loss": [], "val_loss": [], "val_macro_f1": [], "lr": [], "epoch_seconds": []}
-    best, start_epoch, bad = -1.0, 0, 0
+    hist: dict[str, list[float]] = {"train_loss": [], "val_loss": [], "val_macro_f1": [], "lr": [], "epoch_seconds": [],
+                                    "val_objective": []}
+    best, start_epoch, bad = float("inf"), 0, 0
     last_p, best_p = out_dir / "last.pt", out_dir / "best.pt"
     if last_p.exists():
         ck = load_checkpoint(last_p)
@@ -110,21 +114,28 @@ def train_flow_classifier(
         pv = predict_proba(model, x_va, device)
         vloss = float(nn.functional.nll_loss(torch.log(torch.from_numpy(pv) + 1e-9), yv))
         vf1 = float(f1_score(y_va, pv.argmax(1), average="macro"))
-        sched.step(vf1)
-        for k, v in zip(hist, [tot / n, vloss, vf1, opt.param_groups[0]["lr"], time.perf_counter() - t0]):
+        with torch.no_grad():
+            lp = torch.log(torch.from_numpy(pv).clamp_min(1e-9)).to(device)
+            # NLL on log-probs == CE on logits; FocalLoss takes logits, log-probs are valid logits for softmax
+            vobj = float(crit(lp, yv.to(device)).item()) if loss == "focal" else float(
+                nn.functional.nll_loss(lp, yv.to(device), weight=crit.weight).item())
+        sched.step(vobj)
+        for k, v in zip(hist, [tot / n, vloss, vf1, opt.param_groups[0]["lr"], time.perf_counter() - t0, vobj]):
             hist[k].append(v)
-        improved = vf1 > best + 1e-4
-        best, bad = (vf1, 0) if improved else (best, bad + 1)
+        improved = vobj < best - 1e-6
+        best, bad = (vobj, 0) if improved else (best, bad + 1)
         ck = {"state_dict": model.state_dict(), "optimizer": opt.state_dict(), "history": hist, "best": best,
               "epoch": epoch, "bad": bad, "config": model.config, "model_class": type(model).__name__, "meta": meta or {}}
         if improved:
             _atomic_save({k: v for k, v in ck.items() if k != "optimizer"}, best_p)
         _atomic_save(ck, last_p)
-        log.info("%s ep%02d loss %.4f val_loss %.4f val_macroF1 %.4f (%.1fs)", out_dir.name, epoch, tot / n, vloss, vf1,
+        log.info("%s ep%02d loss %.4f val_obj %.5f val_macroF1 %.4f (%.1fs)", out_dir.name, epoch, tot / n, vobj, vf1,
                  hist["epoch_seconds"][-1])
-    model.load_state_dict(load_checkpoint(best_p)["state_dict"])
+    ck = load_checkpoint(best_p)
+    model.load_state_dict(ck["state_dict"])
     save_json(hist, out_dir / "history.json")
-    return {"history": hist, "best_val_macro_f1": best}
+    return {"history": hist, "best_val_objective": best, "best_epoch": int(ck["epoch"]),
+            "best_val_macro_f1": hist["val_macro_f1"][int(ck["epoch"])]}
 
 
 # --------------------------------------------------------------------------- sequence models
@@ -144,8 +155,9 @@ def train_sequence_model(
     opt = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=1e-5)
     ds = TensorDataset(*(torch.from_numpy(train[k]) for k in ("x", "mask", "y_step", "y_win")))
     loader = DataLoader(ds, batch_size=batch_size, shuffle=True, generator=torch.Generator().manual_seed(seed))
-    hist: dict[str, list[float]] = {"train_loss": [], "val_step_macro_f1": [], "val_window_macro_f1": [], "epoch_seconds": []}
-    best, bad, start = -1.0, 0, 0
+    hist: dict[str, list[float]] = {"train_loss": [], "val_step_macro_f1": [], "val_window_macro_f1": [], "epoch_seconds": [],
+                                    "val_objective": []}
+    best, bad, start = float("inf"), 0, 0
     last_p, best_p = out_dir / "last.pt", out_dir / "best.pt"
     if last_p.exists():
         ck = load_checkpoint(last_p)
@@ -167,21 +179,27 @@ def train_sequence_model(
         pred = predict_sequences(model, val, device)
         sf1 = float(f1_score(val["y_step"][val["mask"]], pred["step_pred"][val["mask"]], average="macro"))
         wf1 = float(f1_score(val["y_win"], pred["window_pred"], average="macro"))
-        for k, v in zip(hist, [tot / n, sf1, wf1, time.perf_counter() - t0]):
+        # Model selection: step-level macro-F1 over classes with >= 50 validation flows, negated so lower = better.
+        # (The class-weighted validation log-loss was tried first and rejected: a few confidently wrong
+        # Heartbleed / Infiltration windows dominate it and it selected epoch 0.)
+        yv_s = val["y_step"][val["mask"]]
+        _, _, f_c, sup = precision_recall_fscore_support(yv_s, pred["step_pred"][val["mask"]], labels=np.arange(n_classes),
+                                                         zero_division=0)
+        vobj = -float(f_c[sup >= 50].mean())
+        for k, v in zip(hist, [tot / n, sf1, wf1, time.perf_counter() - t0, vobj]):
             hist[k].append(v)
-        score = sf1
-        improved = score > best + 1e-4
-        best, bad = (score, 0) if improved else (best, bad + 1)
+        improved = vobj < best - 1e-6
+        best, bad = (vobj, 0) if improved else (best, bad + 1)
         ck = {"state_dict": model.state_dict(), "optimizer": opt.state_dict(), "history": hist, "best": best,
               "epoch": epoch, "bad": bad, "config": model.config, "model_class": type(model).__name__, "meta": meta or {}}
         if improved:
             _atomic_save({k: v for k, v in ck.items() if k != "optimizer"}, best_p)
         _atomic_save(ck, last_p)
-        log.info("%s ep%02d loss %.4f val step-F1 %.4f window-F1 %.4f (%.1fs)", out_dir.name, epoch, tot / n, sf1, wf1,
-                 hist["epoch_seconds"][-1])
+        log.info("%s ep%02d loss %.4f val_obj %.5f val step-F1 %.4f window-F1 %.4f (%.1fs)", out_dir.name, epoch, tot / n,
+                 vobj, sf1, wf1, hist["epoch_seconds"][-1])
     model.load_state_dict(load_checkpoint(best_p)["state_dict"])
     save_json(hist, out_dir / "history.json")
-    return {"history": hist, "best_val_step_macro_f1": best}
+    return {"history": hist, "best_val_objective": best}
 
 
 @torch.no_grad()

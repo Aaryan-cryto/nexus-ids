@@ -11,12 +11,12 @@ res = current()
 
 st.subheader("Model status")
 cols = st.columns(4)
-an = get_analyzer(st.session_state.get("flow_model", "mlp"))
+an = get_analyzer(st.session_state.get("flow_model"))
 stt = an.status
 cols[0].metric("Flow model", stt["flow_model"])
-cols[1].metric("Sequence model (LSTM)", "loaded" if stt["sequence_model_loaded"] else "missing")
-cols[2].metric("VAE anomaly detector", "loaded" if stt["vae_loaded"] else "missing")
-cols[3].metric("Device", stt["device"])
+cols[1].metric("Sequence model", stt["sequence_model"].upper() if stt["sequence_model_loaded"] else "✗ absent")
+cols[2].metric("VAE", "✓ ready" if stt["vae_loaded"] else "✗ absent")
+cols[3].metric("Device", stt["device"].upper())
 mt = load_json(ART / "runs" / stt["flow_model"] / "metrics_test.json")
 if mt:
     st.caption(f"Held-out test performance of **{stt['flow_model']}** (CIC-IDS2017 temporal split): macro-F1 {mt['macro_f1']:.3f} · "

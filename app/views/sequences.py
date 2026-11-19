@@ -40,7 +40,9 @@ if info["kill_chain_progression"]:
                ". This is consistent with a multi-stage intrusion but does not prove one.")
 
 e = ev[ev["incident_id"] == sel].copy()
-e["end_plot"] = e["end"].where(e["end"] > e["start"], e["start"] + pd.Timedelta(seconds=2))
+# very short events get a minimum visible width of 30 s on the timeline (true start/end are in the table)
+e["end_plot"] = e["end"].where(e["end"] - e["start"] > pd.Timedelta(seconds=30), e["start"] + pd.Timedelta(seconds=30))
+e = e.sort_values(["label", "start"], key=lambda s: s.eq("ANOMALY") if s.name == "label" else s)
 e["edge"] = e["src_ip"] + " → " + e["dst_ip"]
 fig = px.timeline(e.head(400), x_start="start", x_end="end_plot", y="edge", color="label", color_discrete_map={**CLASS_COLORS, "ANOMALY": "#adb5bd"},
                   hover_data=["n_flows", "distinct_dst_ports", "mean_confidence", "max_anomaly", "severity", "pattern", "attack_technique"],

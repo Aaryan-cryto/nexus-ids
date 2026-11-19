@@ -16,7 +16,7 @@ with c1:
     options = list(demos) + ["Upload a CICFlowMeter CSV / parquet"]
     choice = st.selectbox("Data source", options, help="Demo samples are drawn from the held-out TEST split only.")
 with c2:
-    model = st.selectbox("Flow-level model", available_flow_models(), help="Deep MLP or 1D-CNN family checkpoint")
+    model = st.selectbox("Flow-level model", available_flow_models(), help="First entry = deployed model (chosen on validation data, configs/deployment.yaml)")
 with c3:
     max_rows = st.number_input("Max rows", 1000, 400000, 60000, step=10000)
 
@@ -52,7 +52,7 @@ m[1].metric("Predicted malicious", f"{s['predicted_malicious']:,}")
 m[2].metric("Anomalous (VAE)", f"{s['anomalous']:,}")
 m[3].metric("Events", f"{s['events']:,}")
 m[4].metric("Incidents", f"{s['incidents']:,}", f"{s['multi_stage_incidents']} multi-stage")
-m[5].metric("Throughput", f"{s['flows_per_second']:,.0f} flows/s")
+m[5].metric("Flows / second", f"{s['flows_per_second'] / 1000:.1f}k", help="End-to-end: preprocessing, MLP, LSTM, VAE, correlation")
 
 f = res.flows
 a, b = st.columns(2)

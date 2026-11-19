@@ -8,7 +8,7 @@ from lib import ART, get_analyzer, load_json, page_setup, require_result
 
 page_setup("Explainability", "Why was a flow classified as it was?")
 res = require_result()
-an = get_analyzer(st.session_state.get("flow_model", "mlp"))
+an = get_analyzer(st.session_state.get("flow_model"))
 f = res.flows
 
 st.subheader("Global feature importance")

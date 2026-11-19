@@ -18,7 +18,7 @@ flow_models:
   batch_size: 2048
   lr: 0.002
   weight_decay: 0.00001
-  patience: 7
+  patience: 6
   class_weight: sqrt_inv
   mlp: {hidden: [256, 128, 64], dropout: 0.2, batch_norm: true}
   cnn1d: {channels: [32, 64], kernel_sizes: [5, 3], dropout: 0.2}
@@ -32,7 +32,7 @@ sequences:
   max_gap_s: 120
   group_key: src_ip
   benign_window_keep: 0.35     # fraction of all-benign TRAIN windows kept (val/test untouched)
-  epochs: 15
+  epochs: 20
   batch_size: 128
   lr: 0.001
   lstm: {hidden: 128, layers: 2, cell: lstm, bidirectional: false, dropout: 0.2}
@@ -40,7 +40,7 @@ sequences:
 
 anomaly:
   vae: {latent: 8, hidden: [128, 64], epochs: 30, beta: 0.5, max_train: 300000}
-  lstm_ae: {hidden: 64, latent: 16, epochs: 12}
+  lstm_ae: {hidden: 128, latent: 32, epochs: 25}
   target_fpr: 0.01             # anomaly threshold = 99th percentile of BENIGN validation scores
 
 gan:

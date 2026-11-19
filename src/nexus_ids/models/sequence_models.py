@@ -130,7 +130,10 @@ class LSTMAutoencoder(nn.Module):
         self.config = dict(n_features=n_features, hidden=hidden, latent=latent)
 
     def forward(self, x: torch.Tensor, mask: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
-        _, (h, _) = self.enc(x)
+        # pack so the encoder's final state is taken at the last REAL step, not after the padding
+        lengths = mask.sum(1).clamp(min=1).cpu()
+        packed = nn.utils.rnn.pack_padded_sequence(x, lengths, batch_first=True, enforce_sorted=False)
+        _, (h, _) = self.enc(packed)
         z = self.to_z(h[-1])
         rep = self.from_z(z).unsqueeze(1).repeat(1, x.shape[1], 1)
         y, _ = self.dec(rep)

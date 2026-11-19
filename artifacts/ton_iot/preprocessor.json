@@ -1,0 +1,192 @@
+{
+ "numeric": [
+  "duration",
+  "src_bytes",
+  "dst_bytes",
+  "missed_bytes",
+  "src_pkts",
+  "src_ip_bytes",
+  "dst_pkts",
+  "dst_ip_bytes",
+  "dns_qclass",
+  "dns_qtype",
+  "dns_rcode",
+  "http_request_body_len",
+  "http_response_body_len",
+  "http_status_code"
+ ],
+ "categorical": [
+  "proto",
+  "service",
+  "conn_state",
+  "dns_AA",
+  "dns_RD",
+  "dns_RA",
+  "dns_rejected",
+  "ssl_version",
+  "ssl_cipher",
+  "ssl_resumed",
+  "ssl_established",
+  "http_method",
+  "http_version",
+  "weird_notice"
+ ],
+ "log_transform": true,
+ "clip": 10.0,
+ "max_categories": 20,
+ "medians": {
+  "duration": 0.140869,
+  "src_bytes": 68.0,
+  "dst_bytes": 107.0,
+  "missed_bytes": 0.0,
+  "src_pkts": 5.0,
+  "src_ip_bytes": 415.0,
+  "dst_pkts": 2.0,
+  "dst_ip_bytes": 168.0,
+  "dns_qclass": 0.0,
+  "dns_qtype": 0.0,
+  "dns_rcode": 0.0,
+  "http_request_body_len": 0.0,
+  "http_response_body_len": 0.0,
+  "http_status_code": 0.0
+ },
+ "kept_numeric": [
+  "duration",
+  "src_bytes",
+  "dst_bytes",
+  "missed_bytes",
+  "src_pkts",
+  "src_ip_bytes",
+  "dst_pkts",
+  "dst_ip_bytes",
+  "dns_qclass",
+  "dns_qtype",
+  "dns_rcode",
+  "http_request_body_len",
+  "http_response_body_len",
+  "http_status_code"
+ ],
+ "dropped_constant": [],
+ "mean": [
+  0.7001249885726124,
+  3.2902726756576754,
+  4.086342125146588,
+  0.14805603769592426,
+  1.806290979473514,
+  5.723715750740084,
+  1.1986454181105721,
+  5.083103489757127,
+  0.2719783932575897,
+  0.3029639169773337,
+  0.08947061250416997,
+  0.0011009411716503914,
+  0.019280317178198607,
+  0.016067777698511622
+ ],
+ "std": [
+  1.2735295358976817,
+  2.7846246371634584,
+  3.602536734654288,
+  1.0616010769677175,
+  1.2278277161356166,
+  1.7719211696759078,
+  0.8423489153941458,
+  2.942803796666585,
+  1.2816234910925945,
+  0.9194620371364093,
+  0.341054349954291,
+  0.08562110551506597,
+  0.40100636537962636,
+  0.29279178010479767
+ ],
+ "categories": {
+  "proto": [
+   "tcp",
+   "udp",
+   "icmp"
+  ],
+  "service": [
+   "http",
+   "-",
+   "dns",
+   "ftp",
+   "ssl",
+   "smb",
+   "smb;gssapi",
+   "dce_rpc",
+   "gssapi"
+  ],
+  "conn_state": [
+   "SF",
+   "S0",
+   "REJ",
+   "S3",
+   "S1",
+   "SHR",
+   "RSTR",
+   "RSTO",
+   "SH",
+   "OTH",
+   "S2",
+   "RSTRH",
+   "RSTOS0"
+  ],
+  "dns_AA": [
+   "-",
+   "F",
+   "T"
+  ],
+  "dns_RD": [
+   "-",
+   "T",
+   "F"
+  ],
+  "dns_RA": [
+   "-",
+   "F",
+   "T"
+  ],
+  "dns_rejected": [
+   "-",
+   "F",
+   "T"
+  ],
+  "ssl_version": [
+   "-",
+   "TLSv12",
+   "TLSv13",
+   "TLSv10"
+  ],
+  "ssl_cipher": [
+   "-",
+   "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256",
+   "TLS_AES_128_GCM_SHA256",
+   "TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384",
+   "TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA"
+  ],
+  "ssl_resumed": [
+   "-",
+   "F",
+   "T"
+  ],
+  "ssl_established": [
+   "-",
+   "F",
+   "T"
+  ],
+  "http_method": [
+   "-",
+   "GET",
+   "POST",
+   "HEAD"
+  ],
+  "http_version": [
+   "-",
+   "1.1"
+  ],
+  "weird_notice": [
+   "-",
+   "F"
+  ]
+ }
+}

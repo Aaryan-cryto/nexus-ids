@@ -51,7 +51,7 @@ def execute(run: FlowRun, force: bool = False) -> dict[str, Any] | None:
     if run_exists(run_dir) and not force:
         log.info("skip %s (results exist)", run.name)
         return None
-    seed_everything(cfg["seed"])
+    seed_everything(run.train_kwargs.get("seed", cfg["seed"]))  # model init + data order follow the run seed
     d = get_data(run.dataset, run.data_tag)
     names, classes = d["feature_names"], d["classes"]
     cols = np.arange(len(names))
@@ -67,7 +67,7 @@ def execute(run: FlowRun, force: bool = False) -> dict[str, Any] | None:
     meta = {"run": run.name, "dataset": run.dataset, "data_tag": run.data_tag, "feature_names": [names[i] for i in cols],
             "classes": classes, "description": run.description}
     if run.model in ("logreg", "random_forest"):
-        m = make_baseline(run.model, cfg["seed"])
+        m = make_baseline(run.model, run.train_kwargs.get("seed", cfg["seed"]))
         m.fit(xtr, ytr)
         train_s = time.perf_counter() - t0
         pv, pt = full_proba(m, xva, len(classes)), full_proba(m, xte, len(classes))
@@ -94,7 +94,8 @@ def execute(run: FlowRun, force: bool = False) -> dict[str, Any] | None:
         rt = {"mps": measure_inference(model, lambda a: predict_proba(model, a, dev), xte, dev)}
         cpu = torch.device("cpu"); model_cpu = model.to(cpu)
         rt["cpu"] = measure_inference(model_cpu, lambda a: predict_proba(model_cpu, a, cpu), xte, cpu)
-        rt.update({"epochs_run": len(res["history"]["train_loss"]), "best_val_macro_f1": res["best_val_macro_f1"]})
+        rt.update({"epochs_run": len(res["history"]["train_loss"]), "best_epoch": res["best_epoch"],
+                   "best_val_objective": res["best_val_objective"], "best_val_macro_f1": res["best_val_macro_f1"]})
         rt = {**rt, "throughput_flows_per_s": rt["mps"]["throughput_flows_per_s"],
               "throughput_cpu_flows_per_s": rt["cpu"]["throughput_flows_per_s"],
               "n_parameters": rt["mps"]["n_parameters"]}
