@@ -1,0 +1,31 @@
+# environments
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+.DS_Store
+
+# datasets: never commit (size + licence terms; see data/README.md)
+data/raw/
+data/processed/
+data/interim/
+
+# large / regenerable artefacts
+artifacts/**/*.parquet
+artifacts/**/predictions_full.*
+artifacts/cache/
+scratch/
+target/
+*.log
+data/demo/
+# regenerable evaluation dumps (large)
+artifacts/**/*_proba.npy
+artifacts/**/*.npz
+artifacts/**/test_recon.npy
+artifacts/**/test_window_scores.npy
+artifacts/**/last.pt
+artifacts/**/*.tmp
+logs/
+outputs/
+reports/data/*.parquet

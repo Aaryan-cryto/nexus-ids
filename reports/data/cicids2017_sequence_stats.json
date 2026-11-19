@@ -1,0 +1,59 @@
+{
+  "train": {
+    "n_windows": 43821,
+    "mean_length": 31.833915246114877,
+    "window_label_counts": {
+      "BENIGN": 23419,
+      "DoS": 7260,
+      "DDoS": 4281,
+      "PortScan": 8261,
+      "BruteForce": 302,
+      "WebAttack": 84,
+      "Botnet": 196,
+      "Infiltration": 17,
+      "Heartbleed": 1
+    },
+    "flows_covered": 1394994
+  },
+  "val": {
+    "n_windows": 12334,
+    "mean_length": 29.633857629317333,
+    "window_label_counts": {
+      "BENIGN": 8328,
+      "DoS": 848,
+      "DDoS": 380,
+      "PortScan": 2706,
+      "BruteForce": 35,
+      "WebAttack": 10,
+      "Botnet": 22,
+      "Infiltration": 3,
+      "Heartbleed": 2
+    },
+    "flows_covered": 365504
+  },
+  "test": {
+    "n_windows": 10640,
+    "mean_length": 29.348402255639098,
+    "window_label_counts": {
+      "BENIGN": 8676,
+      "DoS": 998,
+      "DDoS": 454,
+      "PortScan": 433,
+      "BruteForce": 37,
+      "WebAttack": 11,
+      "Botnet": 26,
+      "Infiltration": 4,
+      "Heartbleed": 1
+    },
+    "flows_covered": 312267
+  },
+  "sessions": 5767,
+  "config": {
+    "window": 32,
+    "train_stride": 16,
+    "eval_stride": 32,
+    "max_gap_s": 120,
+    "group_key": "src_ip",
+    "min_len": 4
+  }
+}

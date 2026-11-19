@@ -1,0 +1,17 @@
+{
+  "rows_raw": 211043,
+  "exact_duplicates_removed": 117373,
+  "rows": 93670,
+  "label_counts": {
+    "normal": 23665,
+    "injection": 19849,
+    "password": 15248,
+    "ddos": 11962,
+    "xss": 8740,
+    "dos": 6448,
+    "scanning": 4493,
+    "backdoor": 1966,
+    "mitm": 1039,
+    "ransomware": 260
+  }
+}

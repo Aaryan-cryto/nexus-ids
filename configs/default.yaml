@@ -1,0 +1,63 @@
+# NEXUS-IDS master configuration. All paths are relative to the repository root.
+seed: 42
+device: auto            # auto -> MPS on Apple Silicon, CPU fallback; or "cpu"
+
+cicids2017:
+  raw_zip: data/raw/cicids2017_improved/CICIDS2017_improved.zip
+  processed: data/processed/cicids2017_flows.parquet
+  attempted: benign     # dataset authors' recommendation: "Attempted" flows -> BENIGN
+  split:
+    strategy: temporal_block   # temporal_block | stratified_random (ablation only)
+    block_seconds: 60
+    cycle: [14, 3, 3]          # train / val / test minutes in each 20-minute cycle
+  train_benign_cap: 400000     # bound DL training time; val/test keep the real class mix
+  artifacts: artifacts/cicids2017
+
+flow_models:
+  epochs: 30
+  batch_size: 2048
+  lr: 0.002
+  weight_decay: 0.00001
+  patience: 7
+  class_weight: sqrt_inv
+  mlp: {hidden: [256, 128, 64], dropout: 0.2, batch_norm: true}
+  cnn1d: {channels: [32, 64], kernel_sizes: [5, 3], dropout: 0.2}
+  resnet1d: {channels: 32, n_blocks: 3}
+  inception1d: {c: 16, n_modules: 2}
+
+sequences:
+  window: 32
+  train_stride: 16
+  eval_stride: 32
+  max_gap_s: 120
+  group_key: src_ip
+  benign_window_keep: 0.35     # fraction of all-benign TRAIN windows kept (val/test untouched)
+  epochs: 15
+  batch_size: 128
+  lr: 0.001
+  lstm: {hidden: 128, layers: 2, cell: lstm, bidirectional: false, dropout: 0.2}
+  transformer: {d_model: 128, heads: 4, layers: 2, dropout: 0.1, causal: true}
+
+anomaly:
+  vae: {latent: 8, hidden: [128, 64], epochs: 30, beta: 0.5, max_train: 300000}
+  lstm_ae: {hidden: 64, latent: 16, epochs: 12}
+  target_fpr: 0.01             # anomaly threshold = 99th percentile of BENIGN validation scores
+
+gan:
+  steps: 3000
+  z_dim: 32
+  synth_per_class: 5000
+  min_class_train: 20000       # classes with fewer real training flows are augmented
+
+correlation:
+  event_gap_s: 60
+  incident_horizon_s: 1800
+
+unsw_nb15:
+  train_csv: data/raw/unsw_nb15/UNSW_NB15_training-set.csv
+  test_csv: data/raw/unsw_nb15/UNSW_NB15_testing-set.csv
+  artifacts: artifacts/unsw_nb15
+
+ton_iot:
+  csv: data/raw/ton_iot/train_test_network.csv
+  artifacts: artifacts/ton_iot

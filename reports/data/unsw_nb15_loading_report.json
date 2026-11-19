@@ -1,0 +1,8 @@
+{
+  "rows": 257673,
+  "official_train": 175341,
+  "official_test": 82332,
+  "missing_values": 0,
+  "duplicate_rows_in_train_features": 61761,
+  "test_rows_identical_to_a_train_row": 4247
+}

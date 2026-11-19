@@ -1,0 +1,184 @@
+{
+  "raw_rows": 2099976,
+  "raw_label_counts": {
+    "BENIGN": 1582566,
+    "Portscan": 159066,
+    "DoS Hulk": 158468,
+    "DDoS": 95144,
+    "Infiltration - Portscan": 71767,
+    "DoS GoldenEye": 7567,
+    "Botnet - Attempted": 4067,
+    "FTP-Patator": 3972,
+    "DoS Slowloris": 3859,
+    "DoS Slowhttptest - Attempted": 3368,
+    "SSH-Patator": 2961,
+    "DoS Slowloris - Attempted": 1847,
+    "DoS Slowhttptest": 1740,
+    "Web Attack - Brute Force - Attempted": 1292,
+    "Botnet": 736,
+    "Web Attack - XSS - Attempted": 655,
+    "DoS Hulk - Attempted": 581,
+    "DoS GoldenEye - Attempted": 80,
+    "Web Attack - Brute Force": 73,
+    "Infiltration - Attempted": 45,
+    "Infiltration": 36,
+    "SSH-Patator - Attempted": 27,
+    "Web Attack - XSS": 18,
+    "Web Attack - SQL Injection": 13,
+    "FTP-Patator - Attempted": 12,
+    "Heartbleed": 11,
+    "Web Attack - SQL Injection - Attempted": 5
+  },
+  "attempted_flows": 11979,
+  "attempted_by_label": {
+    "Botnet - Attempted": 4067,
+    "DoS Slowhttptest - Attempted": 3368,
+    "DoS Slowloris - Attempted": 1847,
+    "Web Attack - Brute Force - Attempted": 1292,
+    "Web Attack - XSS - Attempted": 655,
+    "DoS Hulk - Attempted": 581,
+    "DoS GoldenEye - Attempted": 80,
+    "Infiltration - Attempted": 45,
+    "SSH-Patator - Attempted": 27,
+    "FTP-Patator - Attempted": 12,
+    "Web Attack - SQL Injection - Attempted": 5
+  },
+  "dropped_non_ip_protocol_rows": 1510,
+  "dropped_non_ip_protocol_label_counts": {
+    "BENIGN": 1508,
+    "PortScan": 2
+  },
+  "infinite_rate_rows_set_to_0": 5,
+  "rows_with_nan_after_cleaning": 0,
+  "wrapped_negative_header_length_rows": 593,
+  "exact_duplicate_rows": 384682,
+  "duplicates_by_family": {
+    "PortScan": 223124,
+    "BENIGN": 161558
+  },
+  "identical_features_different_family_rows": 13,
+  "clean_rows": 2098466,
+  "family_counts": {
+    "BENIGN": 1593037,
+    "PortScan": 230831,
+    "DoS": 171634,
+    "DDoS": 95144,
+    "BruteForce": 6933,
+    "Botnet": 736,
+    "WebAttack": 104,
+    "Infiltration": 36,
+    "Heartbleed": 11
+  },
+  "family_counts_unique": {
+    "BENIGN": 1431479,
+    "DoS": 171634,
+    "DDoS": 95144,
+    "PortScan": 7707,
+    "BruteForce": 6933,
+    "Botnet": 736,
+    "WebAttack": 104,
+    "Infiltration": 36,
+    "Heartbleed": 11
+  },
+  "split_temporal_unique_rows": {
+    "counts": {
+      "BENIGN": {
+        "train": 990182,
+        "val": 214440,
+        "test": 226857
+      },
+      "Botnet": {
+        "train": 551,
+        "val": 80,
+        "test": 105
+      },
+      "BruteForce": {
+        "train": 4857,
+        "val": 1000,
+        "test": 1076
+      },
+      "DDoS": {
+        "train": 68502,
+        "val": 12127,
+        "test": 14515
+      },
+      "DoS": {
+        "train": 113566,
+        "val": 26418,
+        "test": 31650
+      },
+      "Heartbleed": {
+        "train": 8,
+        "val": 2,
+        "test": 1
+      },
+      "Infiltration": {
+        "train": 21,
+        "val": 8,
+        "test": 7
+      },
+      "PortScan": {
+        "train": 5660,
+        "val": 1477,
+        "test": 570
+      },
+      "WebAttack": {
+        "train": 75,
+        "val": 14,
+        "test": 15
+      }
+    },
+    "classes_missing_from_split": {}
+  },
+  "split_temporal_all_rows": {
+    "counts": {
+      "BENIGN": {
+        "train": 1101729,
+        "val": 239635,
+        "test": 251673
+      },
+      "Botnet": {
+        "train": 551,
+        "val": 80,
+        "test": 105
+      },
+      "BruteForce": {
+        "train": 4857,
+        "val": 1000,
+        "test": 1076
+      },
+      "DDoS": {
+        "train": 68502,
+        "val": 12127,
+        "test": 14515
+      },
+      "DoS": {
+        "train": 113566,
+        "val": 26418,
+        "test": 31650
+      },
+      "Heartbleed": {
+        "train": 8,
+        "val": 2,
+        "test": 1
+      },
+      "Infiltration": {
+        "train": 21,
+        "val": 8,
+        "test": 7
+      },
+      "PortScan": {
+        "train": 131386,
+        "val": 86220,
+        "test": 13225
+      },
+      "WebAttack": {
+        "train": 75,
+        "val": 14,
+        "test": 15
+      }
+    },
+    "classes_missing_from_split": {}
+  },
+  "n_features": 81
+}
