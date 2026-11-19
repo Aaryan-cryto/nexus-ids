@@ -36,6 +36,9 @@
 | cnn1d_k3                   |     0.8321 |               0.9805 |         0.9998 | 0.0009 |           0.9920 | CNN kernel-size ablation 3/3                                                 |
 | cnn1d_k9                   |     0.8371 |               0.9722 |         1.0000 | 0.0008 |           0.9992 | CNN kernel-size ablation 9/5                                                 |
 | cnn1d_permuted_features    |     0.7521 |               0.9852 |         1.0000 | 0.0006 |           0.9991 | CNN with randomly permuted column order                                      |
+| cnn1d_seed1                |     0.8633 |               0.9889 |         1.0000 | 0.0005 |           0.9959 | cnn1d, seed 1                                                                |
+| cnn1d_seed2                |     0.8381 |               0.9844 |         1.0000 | 0.0005 |           0.9979 | cnn1d, seed 2                                                                |
+| cnn1d_seed3                |     0.8846 |               0.9881 |         1.0000 | 0.0005 |           0.9940 | cnn1d, seed 3                                                                |
 | inception1d                |     0.7717 |               0.9856 |         0.9995 | 0.0006 |           0.9931 | GoogLeNet-style 1D CNN (2 inception modules)                                 |
 | logreg                     |     0.6104 |               0.8156 |         0.9995 | 0.0113 |           0.9981 | Logistic regression baseline (class-balanced)                                |
 | mlp                        |     0.7658 |               0.9798 |         1.0000 | 0.0008 |           0.9997 | Deep MLP 256-128-64, BN, dropout 0.2, sqrt-inverse class weights             |
@@ -55,13 +58,21 @@
 | mlp_random_oversampled     |     0.8781 |               0.9896 |         1.0000 | 0.0007 |           0.9997 | MLP + random oversampling of the same classes (control for GAN augmentation) |
 | mlp_random_split           |     0.7393 |               0.9762 |         1.0000 | 0.0040 |           0.9996 | leakage ablation: stratified RANDOM split                                    |
 | mlp_seed1                  |     0.7671 |               0.9872 |         1.0000 | 0.0006 |           0.9996 | mlp, seed 1                                                                  |
+| mlp_seed2                  |     0.7752 |               0.9795 |         1.0000 | 0.0013 |           0.9997 | mlp, seed 2                                                                  |
+| mlp_seed3                  |     0.7304 |               0.9834 |         1.0000 | 0.0011 |           0.9995 | mlp, seed 3                                                                  |
 | mlp_sgd                    |     0.7403 |               0.9795 |         1.0000 | 0.0012 |           0.9996 | optimizer at scale: SGD                                                      |
 | mlp_sigmoid                |     0.8130 |               0.9849 |         1.0000 | 0.0007 |           0.9997 | MLP with sigmoid                                                             |
 | mlp_tanh                   |     0.7799 |               0.9810 |         1.0000 | 0.0010 |           0.9996 | MLP with tanh                                                                |
 | mlp_top20_features         |     0.6652 |               0.9292 |         1.0000 | 0.0032 |           0.9984 | feature selection: top-20 RF features                                        |
 | random_forest              |     0.9644 |               0.9978 |         1.0000 | 0.0000 |           0.9958 | Random forest baseline, 150 trees                                            |
 | random_forest_random_split |     0.9537 |               0.9980 |         1.0000 | 0.0001 |           0.9997 | leakage ablation: RF on random split                                         |
+| random_forest_seed1        |     0.9274 |               0.9979 |         1.0000 | 0.0000 |           0.9975 | random_forest, seed 1                                                        |
+| random_forest_seed2        |     0.9645 |               0.9980 |         1.0000 | 0.0000 |           0.9981 | random_forest, seed 2                                                        |
+| random_forest_seed3        |     0.9274 |               0.9978 |         1.0000 | 0.0000 |           0.9973 | random_forest, seed 3                                                        |
 | resnet1d                   |     0.9207 |               0.9717 |         1.0000 | 0.0011 |           0.9965 | ResNet-style 1D CNN (3 residual blocks)                                      |
+| resnet1d_seed1             |     0.8198 |               0.9723 |         0.9999 | 0.0010 |           0.9933 | resnet1d, seed 1                                                             |
+| resnet1d_seed2             |     0.9183 |               0.9801 |         1.0000 | 0.0007 |           0.9992 | resnet1d, seed 2                                                             |
+| resnet1d_seed3             |     0.7561 |               0.9793 |         1.0000 | 0.0014 |           0.9981 | resnet1d, seed 3                                                             |
 
 
 ### Per-class F1 (test)
@@ -81,9 +92,12 @@
 
 ### Seed variability (mean ± sample std over seeds 42, 1, 2, 3)
 
-| model   |   n_seeds |   macro_f1_mean |   macro_f1_std |   macro_f1_support50_mean |   macro_f1_support50_std |   weighted_f1_mean |   weighted_f1_std |   attack_auroc_mean |   attack_auroc_std |   fpr_mean |   fpr_std |   detection_rate_mean |   detection_rate_std |
-|:--------|----------:|----------------:|---------------:|--------------------------:|-------------------------:|-------------------:|------------------:|--------------------:|-------------------:|-----------:|----------:|----------------------:|---------------------:|
-| mlp     |         2 |          0.7664 |         0.0009 |                    0.9835 |                   0.0052 |             0.9993 |            0.0002 |              1.0000 |             0.0000 |     0.0007 |    0.0001 |                0.9997 |               0.0000 |
+| model         |   n_seeds |   macro_f1_mean |   macro_f1_std |   macro_f1_support50_mean |   macro_f1_support50_std |   weighted_f1_mean |   weighted_f1_std |   attack_auroc_mean |   attack_auroc_std |   fpr_mean |   fpr_std |   detection_rate_mean |   detection_rate_std |
+|:--------------|----------:|----------------:|---------------:|--------------------------:|-------------------------:|-------------------:|------------------:|--------------------:|-------------------:|-----------:|----------:|----------------------:|---------------------:|
+| random_forest |         4 |          0.9459 |         0.0214 |                    0.9979 |                   0.0001 |             0.9994 |            0.0001 |              1.0000 |             0.0000 |     0.0000 |    0.0000 |                0.9972 |               0.0010 |
+| mlp           |         4 |          0.7596 |         0.0199 |                    0.9825 |                   0.0036 |             0.9992 |            0.0002 |              1.0000 |             0.0000 |     0.0010 |    0.0003 |                0.9996 |               0.0001 |
+| cnn1d         |         4 |          0.8598 |         0.0195 |                    0.9880 |                   0.0026 |             0.9987 |            0.0003 |              1.0000 |             0.0000 |     0.0005 |    0.0000 |                0.9961 |               0.0016 |
+| resnet1d      |         4 |          0.8537 |         0.0803 |                    0.9758 |                   0.0045 |             0.9986 |            0.0005 |              1.0000 |             0.0000 |     0.0010 |    0.0003 |                0.9968 |               0.0025 |
 
 
 ## unsw_nb15

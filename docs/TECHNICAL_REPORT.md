@@ -100,3 +100,180 @@ Suspicious flows (predicted attack, or VAE-flagged) are merged into **events** k
 
 ## 20. Explainability methodology
 Per alert: Integrated Gradients against the median benign training flow (48 steps; completeness unit-tested), class probabilities, and the VAE's per-feature reconstruction error. Global: permutation importance (macro-F1 drop on a class-stratified test sample), SHAP GradientExplainer (300 benign background flows, 400 attack flows) as an independent check, and per-class top IG features. Sequences: attention weights and gradient × input saliency per time step. CNN: learned kernels and feature maps.
+
+## 21. Experimental setup
+* **Hardware and software:** Apple M4 Pro (12 CPU cores, 24 GB unified memory), macOS 26; Python 3.13.7, PyTorch 2.15.0 (MPS backend with CPU fallback), scikit-learn 1.9.1, pandas 3.1.1, SHAP 0.54.1, Streamlit 1.67.0.
+* **Seeds:** 42 (data and models); 0 (fundamentals, robustness); seeds 1, 2, 3 for the variance study.
+* **Splits:** CIC-IDS2017 temporal blocks (see §11). UNSW-NB15: official partition (val = 15 % of the official train). TON_IoT: stratified 70/15/15 after deduplication.
+* **Flow training:** AdamW, lr 2e-3, batch 2048, ≤ 30 epochs, patience 6 on the validation objective, ReduceLROnPlateau(0.5, 2), clip 5. Baselines: LogisticRegression(class_weight=balanced), RandomForest(150 trees, balanced_subsample).
+* **Sequence training:** AdamW, lr 1e-3, batch 128, ≤ 20 epochs, patience 6.
+* **Generative:** VAE ≤ 30 epochs (patience 5); cWGAN-GP 3,000 generator steps.
+* **Configs:** `configs/default.yaml`; deployed choices in `configs/deployment.yaml`. Full reproduction: `scripts/run_all.sh`.
+* **Training parallelism:** three training chains shared the GPU, so the training times in `runtime.json` are inflated. Throughput and latency figures come from a separate benchmark on an idle machine (§23.6).
+
+## 22. Evaluation metrics
+Accuracy; macro-, weighted- and per-class precision/recall/F1; **macro-F1 over classes with ≥ 50 test flows** (stable companion metric); confusion matrices; one-vs-rest macro AUROC and PR-AUC; attack-vs-benign AUROC and PR-AUC; FPR, FNR and detection rate at the arg-max decision and at **thresholds calibrated on validation** for 0.1 % and 1 % FPR budgets; segmentation per-class IoU and mIoU; episode precision/recall/F1 at temporal IoU 0.5 and 0.3; synthetic-data quality (§16); throughput (flows/s), single-flow latency p50/p95, parameters, model size, process RSS. Definitions are in [MATH.md §10](MATH.md).
+
+## 23. Results and discussion
+All tables: `reports/results/RESULTS.md` (generated). Figures: `reports/figures/**`.
+
+### 23.1 Flow-level classification (CIC-IDS2017, 274,796 unique test flows, seed 42)
+| Model | macro-F1 | macro-F1 (≥ 50) | weighted-F1 | attack AUROC | FPR | DR | DR / FPR @ val-calibrated 0.1 % |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Logistic regression | 0.610 | 0.816 | 0.993 | 0.9995 | 1.13 % | 0.998 | 0.948 / 0.10 % |
+| **Random forest** | **0.964** | **0.998** | 0.999 | 1.0000 | 0.003 % | 0.996 | 0.9999 / 0.10 % |
+| Deep MLP | 0.766 | 0.980 | 0.999 | 1.0000 | 0.08 % | 0.9997 | 0.9997 / 0.10 % |
+| **1D CNN (deployed)** | 0.853 | 0.991 | 0.999 | 1.0000 | 0.04 % | 0.997 | 0.9991 / 0.09 % |
+| ResNet1D | 0.921 | 0.972 | 0.999 | 1.0000 | 0.11 % | 0.997 | 0.996 / 0.09 % |
+| Inception1D | 0.772 | 0.986 | 0.998 | 0.9995 | 0.06 % | 0.993 | 0.994 / 0.11 % |
+| MLP + focal loss | 0.804 | 0.973 | 0.999 | 1.0000 | 0.11 % | 0.9997 | 0.9997 / 0.10 % |
+
+**Seed variance** (seeds 42, 1, 2, 3; mean ± sample std of 9-class macro-F1): RF 0.946 ± 0.021; 1D CNN 0.860 ± 0.020; ResNet1D 0.854 ± 0.080; MLP 0.760 ± 0.020. Over the six well-represented classes all four reach 0.976–0.998 with std ≤ 0.005.
+**Discussion.** (1) Binary detection is essentially solved on this dataset by every non-linear model (AUROC ≥ 0.9995, test DR ≥ 99.4 % at the validation-calibrated 0.1 % FPR budget), which is consistent with Liu et al.'s observation that several attacks are separable by a handful of byte counts. (2) The challenge is the rare families. The 9-class macro-F1 is dominated by WebAttack (15 test flows), Infiltration (7) and Heartbleed (1), and varies by ±0.02–0.08 between seeds. (3) **The random forest is the best flow-only model**, in line with Gamage & Samarabandu's and the Ic3-r team's findings that tree ensembles are very strong on CICFlowMeter features. Among deep flow models, the CNNs beat the MLP on macro-F1. (4) Class weighting raises minority recall but costs rare-class precision: 63 DoS flows are predicted WebAttack by the MLP. The deployed model was therefore chosen on validation macro-F1 over 14 candidates, not on the test set.
+
+### 23.2 Architecture justification and ablations (deep MLP unless noted; test macro-F1 / macro-F1 ≥ 50)
+| Factor | Variants → result |
+|---|---|
+| Depth / width | 1×128: 0.825 / 0.981 · 2 (128-64): 0.755 / 0.982 · **3 (256-128-64): 0.766 / 0.980** · 4 (512-…-64): 0.790 / 0.984 · 6 (256-…-64): 0.704 / 0.983. Depth beyond 3 does not help; the differences are within seed noise. |
+| Batch norm / dropout | no BN 0.726 / 0.980 · no dropout 0.840 / 0.993 |
+| Activation | ReLU 0.766 · tanh 0.780 · sigmoid 0.813 (all ≥ 0.980 on ≥ 50-flow classes) |
+| Class balancing | √-inverse 0.766 · none 0.764 (FPR 0.02 %) · 1/n 0.512 (FPR 3.0 %) · focal 0.804 · random oversampling 0.878 · GAN synthesis 0.880 |
+| Preprocessing | without signed-log 0.748 / 0.970 (DR 0.994 vs 0.9997) |
+| Split protocol | random split 0.739 (MLP), RF 0.954 vs temporal 0.964. After deduplication, random splitting no longer inflates scores |
+| Optimiser (PyTorch, full scale) | AdamW 0.766 · SGD 0.740 · momentum 0.789 · Nesterov 0.796 |
+| Feature selection | top-20 RF features 0.665 / 0.929. All features are needed for rare classes |
+| CNN feature order / kernel | CICFlowMeter order 0.853 vs **permuted 0.752**; kernels 3/3 0.832, 5/3 0.853, 9/5 0.837 |
+**Discussion.** The PBL asks for a justified architecture. On the stable metric (≥ 50 flows) every reasonable MLP lies in 0.980–0.993, so the 3-layer design is kept for capacity and speed, with no claim that it is optimal. The ablation that matters most is **rebalancing rare classes** (oversampling +0.11 macro-F1). The permutation result confirms that the 1D CNN exploits the semantic grouping of adjacent CICFlowMeter columns.
+
+### 23.3 Sequence models, segmentation and detection (all 312,267 test flows)
+| Model | step macro-F1 | ≥ 50 | FPR | mIoU | episode F1 @0.5 |
+|---|---:|---:|---:|---:|---:|
+| Deep MLP (flow only) | 0.773 | 0.990 | 0.33 % | 0.727 | 0.532 |
+| 1D CNN (flow only) | 0.855 | 0.994 | 0.22 % | 0.802 | 0.691 |
+| ResNet1D (flow only) | 0.934 | 0.992 | 0.29 % | 0.896 | 0.778 |
+| LSTM (causal) | 0.772 | 0.993 | 0.08 % | 0.731 | 0.570 |
+| GRU (causal) | 0.830 | 0.997 | 0.03 % | 0.799 | 0.724 |
+| Deep RNN, tanh (causal) | 0.806 | 0.993 | 0.17 % | 0.768 | 0.529 |
+| Transformer (causal) | 0.819 | 0.993 | 0.19 % | 0.798 | 0.667 |
+| BiLSTM (offline) | 0.837 | 0.997 | 0.02 % | 0.813 | 0.722 |
+| LSTM without relational features | 0.807 | 0.997 | 0.03 % | 0.771 | 0.704 |
+| MLP + LSTM (mean of probabilities) | 0.951 | 0.997 | 0.16 % | 0.927 | 0.859 |
+| **1D CNN + LSTM (deployed)** | **0.969** | 0.997 | **0.05 %** | **0.947** | 0.830 |
+| ResNet1D + LSTM | 0.970 | 0.999 | 0.04 % | 0.950 | 0.907 |
+| 1D CNN + GRU | 0.976 | 0.998 | 0.03 % | 0.958 | 0.892 |
+**Discussion.** Sequence models alone are *not* better than flow models on macro-F1, but most of them cut false positives by a factor of about 2–10 (context tells a benign burst from a scan). Flow and sequence models make different errors, so **averaging their probabilities beats every single model on macro-F1, mIoU and episode F1** (the GRU alone keeps a slightly lower FPR): CNN + LSTM moves 9-class macro-F1 from 0.855 to 0.969 and segmentation mIoU from 0.80 to 0.95. This is the clearest evidence in the project that deep sequence modelling adds value beyond per-flow classification, and why the product fuses them. Removing the four relational features did not hurt the LSTM (0.807 vs 0.772, within run-to-run noise), so the recurrent state recovers most of that information from the flow features themselves. The causal Transformer was not better than the recurrent models at T = 32.
+
+### 23.4 Anomaly detection and zero-day
+* **VAE (flow):** test AUROC 0.985. At the validation-calibrated 1 % threshold, test **FPR 0.96 %** (the calibration held) and DR 46.7 %. Per family: DDoS 100 %, Heartbleed 1/1, Infiltration 86 %, PortScan 76 %, WebAttack 73 %, DoS 23 %, Botnet 4.8 %, BruteForce 3.6 %.
+* **Zero-day (leave one family out):** supervised MLP → VAE → either: PortScan 1.4 % → 76 % → 77 %; DDoS 40 % → 100 % → 100 %; WebAttack 0 % → 73 % → 73 %; BruteForce 50 % → 3.6 % → 52 %; Botnet 0 % → 4.8 % → 4.8 %. The VAE is the only component that detects unseen scans and floods; neither component catches unseen botnet beaconing.
+* **Hybrid alerting (MLP OR VAE):** DR 0.9996 → 0.9997, FPR 0.08 % → 1.0 %. On *known* families the VAE adds almost nothing (3 of 17 MLP misses), so it should feed a separate leads queue, not the main alert stream.
+* **Anomalous windows:** the LSTM autoencoder **failed** (window AUROC 0.37; first version 0.48). Attack windows produced by tools are repetitive and reconstruct *better* than diverse benign windows, so reconstruction error ranks them as more normal. Averaging flow-VAE errors over the window works: **AUROC 0.989** (max-aggregation 0.933).
+* **Latent space:** `reports/figures/generative/vae_latent_space.png` shows DDoS, DoS, BruteForce and PortScan occupying compact regions away from the benign mass in both the 8-D (PCA) and 2-D VAEs.
+* **RBM (energy-based, fundamentals):** free-energy AUROC 0.810 on binarised flows, a conceptual ancestor of the VAE.
+
+### 23.5 Generative modelling: cWGAN-GP
+| Class | real train | C2ST AUROC | coverage | label validity | phys. violations |
+|---|---:|---:|---:|---:|---:|
+| PortScan | 5,660 | 0.973 | 0.001 | 65 % | 61 % |
+| BruteForce | 4,857 | 0.983 | 0.002 | 10.5 % | 0.2 % |
+| WebAttack | 75 | 0.592 | 0.138 | 0.2 % | 15 % |
+| Botnet | 551 | 0.727 | 0.027 | 0 % | 0 % |
+Real data shows 0 % physical violations. **Negative result:** the generator does not produce realistic flows. A logistic regression separates synthetic from real PortScan and BruteForce almost perfectly; coverage of the real modes is near zero; and most synthetic samples are not recognised as their class. The low C2ST for WebAttack and Botnet reflects how few real samples there are to compare against, not quality. Downstream, GAN augmentation raises MLP macro-F1 from 0.766 to 0.880, but **random oversampling of the same classes gives 0.878**. The benefit is rebalancing, not synthesis. A tabular GAN needs mixed discrete/continuous handling (e.g. mode-specific normalisation as in CTGAN) and longer training; this is left as future work. Synthetic data was never used in validation or test.
+
+### 23.6 Runtime and memory (idle machine, `reports/results/runtime_benchmark.csv`)
+| Component | Device | Throughput (flows/s) | Latency p95 (ms) | Params |
+|---|---|---:|---:|---:|
+| Deep MLP | CPU / MPS | 5.37 M / 2.95 M | 0.06 / 0.63 | 64,393 |
+| **1D CNN (deployed)** | CPU / MPS | 17.6 k / **799 k** | 0.33 / 0.55 | 15,433 (60 kB) |
+| ResNet1D | CPU / MPS | 4.1 k / 290 k | 0.79 / 0.89 | 19,849 |
+| Inception1D | CPU / MPS | 3.6 k / 290 k | 0.47 / 0.73 | 9,865 |
+| Random forest | CPU | 1.56 M | 16.2 | – |
+| **Full analyzer** (CNN + LSTM + VAE + correlation) | MPS | 87 k–173 k | – | – |
+| Full analyzer | CPU | ≈ 15.2 k–15.7 k | – | – |
+Process RSS during analysis of 68k flows is about 2.5 GB (includes PyTorch, pandas and all models). On CPU the CNN is the bottleneck (unbatched convolution kernels), so on CPU-only hosts the MLP or random forest is preferable.
+
+### 23.7 Secondary datasets (flow-level, test macro-F1)
+| Model | UNSW-NB15 (official test) | TON_IoT (dedup, random split) |
+|---|---:|---:|
+| Logistic regression | 0.358 | 0.759 |
+| Random forest | 0.498 | 0.929 |
+| Deep MLP | 0.457 | 0.922 |
+| 1D CNN | 0.439 | 0.883 |
+UNSW-NB15 results are in the range reported in the literature for its official split (the Ic3-r team report 0.44–0.48). Several categories overlap heavily in flow space, and the official test set has different class priors (benign FPR 25–42 %). TON_IoT is easier once duplicates are removed, but its random split and balanced design make it optimistic.
+
+### 23.8 Robustness and error analysis
+* **Gaussian noise (z-units) / missing features (→ benign median) / white-box FGSM on attack flows**, 9-class macro-F1 (deployed CNN): clean 0.853 · σ 0.1: 0.851 · σ 0.3: 0.721 · σ 1.0: 0.118 · 10 % missing: 0.624 · 30 %: 0.215 · ε 0.05: 0.793 · ε 0.1: 0.722 · ε 0.25: 0.225. Every model degrades sharply, the CNN fastest under heavy noise, the MLP slightly more gracefully (0.350 at σ 1.0).
+* **Error analysis (deep MLP, 264 errors = 0.096 % of test):** top confusions are BENIGN→PortScan (105), DoS→WebAttack (63), BENIGN→DoS (37), BENIGN→WebAttack (16), BENIGN→Heartbleed (10), PortScan→BENIGN (10). **"Attempted" flows relabelled BENIGN have a 6.8 % error rate versus 0.08 % for other flows, and they account for 30 % of false alarms.** These are attack-tool connections with no payload: behaviourally ambiguous, as Liu et al. warned. Median confidence is 0.99997 on correct predictions versus 0.837 on errors, so confidence is a usable triage signal. Errors by day are 0.06–0.14 %. The 200 most confident errors are in `reports/results/mlp_failure_cases.csv`.
+
+### 23.9 Explainability
+Permutation importance and SHAP share 5 of their top-15 features. Both rank SYN-flag count, Down/Up ratio and minimum forward segment size highly. Per-class IG profiles are plausible: SYN and RST flags for PortScan, PSH flags and header lengths for WebAttack and Infiltration, inter-arrival statistics and initial window for Botnet. The figures show global importance, feature distributions, LSTM attention and gradient saliency over a PortScan window, CNN kernels and feature maps, and 2-D/3-D convolutions over real host windows.
+
+### 23.10 Correlation (end to end on held-out data)
+On the held-out Thursday-afternoon sample (29,991 flows), the deployed analyzer (1D CNN + LSTM + VAE) agrees with ground truth on 99.86 % of flows and produces 125 events and 13 incidents. One incident is **multi-stage (inferred)**: it contains the Infiltration call-back of 192.168.10.8 to the attacker and the internal port scan that host launches afterwards (Execution → Discovery), linked by SAME_SOURCE and PIVOT edges. `tests/test_end_to_end.py::test_R9_*` asserts this. Anomaly-only events appear as separate "leads" incidents of low severity.
+
+### 23.11 Acceptance tests (docs/USE_CASE_REQUIREMENTS.md)
+| Req. | Result | Status |
+|---|---|---|
+| R1 DR ≥ 0.98 at test FPR ≤ 0.5 % (val-calibrated 0.1 %) | DR 0.9991, FPR 0.086 % | pass |
+| R2 macro-F1 (≥ 50) ≥ 0.90 | 0.991 | pass |
+| R3 recall ≥ 0.80 on every class with ≥ 50 flows | min 0.982 (PortScan) | pass |
+| R4 ≥ 10k flows/s | 799k (MPS), 17.6k (CPU); analyzer ≥ 15k end to end | pass |
+| R5 single-flow p95 < 10 ms | 0.33 ms (CPU) | pass |
+| R6 model < 50 MB; analyzer < 4 GB RSS | 60 kB; ≈ 2.5 GB | pass |
+| R7 VAE test FPR ≤ 2 %, AUROC ≥ 0.80 | 0.96 %, 0.985 | pass |
+| R8 explanation < 2 s | tested | pass |
+| R9 incidents with rationale; Thursday multi-stage recovered | tested | pass |
+| R10 reproducible, loads without retraining, tests pass | 58/58 tests pass | pass |
+| R11 leakage controls | identifiers excluded; train-only fit; float32 duplicate bound | pass (with the documented 0.013 % float32 caveat) |
+Note: R2 and R3 use the stable ≥ 50-flow metric by design. Nine-class macro-F1 does not meet 0.90 for the deployed flow model alone (0.853); the deployed fusion reaches 0.969.
+
+## 24. Ablation studies (summary)
+See §23.2 (flow), §23.3 (flow vs sequence, relational features, causal vs bidirectional, LSTM vs GRU vs RNN vs Transformer, fusion), §23.4 (anomaly-detection contribution, hybrid, zero-day), §23.5 (generative augmentation vs oversampling), §23.2 (feature selection, class balancing) and the fundamentals ablations in `experiments/fundamentals/results.json`: on 13k real flows, zero initialisation stays at macro-F1 0.036 versus 0.979–0.985 for small/Xavier/He initialisation; raw unscaled features give 0.036 versus 0.979 standardised and 0.985 with batch norm; full-batch GD reaches 0.740 versus 0.979 / 0.979 / 0.981 for SGD / momentum / Nesterov in 30 epochs; the step activation reaches 0.819 (only the output layer can learn) versus 0.866 sigmoid, 0.985 tanh and 0.979 ReLU; and the generalisation gap shrinks from 7.2 points with 100 training flows to 0.5 points with 13k.
+
+## 25. Limitations
+1. **Single, dated, synthetic environment:** CIC-IDS2017 is a 2017 testbed with scripted users and tool-driven attacks. No cross-network validation of the CIC-trained models was possible, because the three datasets have incompatible feature extractors.
+2. **Rare classes:** three classes have ≤ 15 test flows; their metrics are anecdotal.
+3. **Model selection noise:** two different selection rules were needed (flow: validation objective; sequence: validation macro-F1 over ≥ 50-flow classes) after the first choices visibly failed. Both failures and changes are documented in EXECUTION_LOG.
+4. **Label granularity:** flow labels only; window and incident ground truth is derived. Multi-stage evaluation rests on one documented scenario.
+5. **Duplicates at float32 precision:** 35 benign test vectors (0.013 %) coincide with training vectors; effect < 0.0002 macro-F1. Future runs should deduplicate after casting.
+6. **Failed components:** the LSTM-AE (window anomaly) and the cWGAN-GP (realistic synthesis) did not work; they are reported, not hidden.
+7. **Adversarial robustness** is poor, and no adversarial training was attempted.
+8. **No live capture;** throughput was measured offline only.
+9. **Literature review** is at abstract level (paywalled full texts).
+10. **Demo video** must be recorded by the student (a script is provided).
+
+## 26. Ethical and security considerations
+NEXUS-IDS processes metadata about people's network use. Models never see payload or identifiers, but correlation output contains IP addresses and should be handled as sensitive operational data. Detections must be reviewed by a human (automation bias). ATT&CK mappings are probabilistic aids with stated certainty. The adversarial results reveal evasion potential; they are published as aggregate robustness measurements without attack tooling. Dataset licences require citation and research use only. See the model card's responsible-use section.
+
+## 27. Future scope
+CTGAN/TVAE-style tabular generators with discrete-feature handling; adversarial training and constraint-aware attacks; contrastive or self-supervised pre-training on unlabeled flows; live ingestion via a CICFlowMeter port (FlowGuard shows this is feasible); cross-dataset transfer with a common feature schema (e.g. the NetFlow-v9 versions of these datasets); campaign-level labels for multi-stage evaluation; calibrated probabilities (temperature scaling) for severity; a graph neural network over the host-communication graph for correlation.
+
+## 28. Conclusion
+NEXUS-IDS meets the ten PBL items with a working, tested and documented system. The experiments show where deep learning helps on flow-based intrusion detection and where it does not. A random forest is the strongest per-flow classifier, and the deep flow models are close on well-represented classes. Chronological sequence models fused with flow models give the best overall system (macro-F1 0.969, segmentation mIoU 0.947 on 312k held-out flows). A benign-only VAE is the only component that catches unseen scans and floods (76–100 %) at a calibrated 1 % false-positive budget. The GAN and the LSTM autoencoder failed in instructive ways, and the report says so. Correlation turns thousands of flows into a handful of explained, ATT&CK-annotated incidents, including the dataset's documented multi-stage infiltration.
+
+## 29. References
+1. I. Sharafaldin, A. Habibi Lashkari, A. A. Ghorbani, "Toward Generating a New Intrusion Detection Dataset and Intrusion Traffic Characterization," *Proc. ICISSP*, 2018.
+2. L. Liu, G. Engelen, T. Lynar, D. Essam, W. Joosen, "Error Prevalence in NIDS datasets: A Case Study on CIC-IDS-2017 and CSE-CIC-IDS-2018," *IEEE CNS*, pp. 254–262, 2022.
+3. G. Engelen, V. Rimmer, W. Joosen, "Troubleshooting an Intrusion Detection Dataset: the CICIDS2017 Case Study," *IEEE S&P Workshops (WTMC)*, 2021.
+4. S. Gamage, J. Samarabandu, "Deep learning methods in network intrusion detection: A survey and an objective comparison," *J. Network and Computer Applications*, 169:102767, 2020. doi:10.1016/j.jnca.2020.102767
+5. P. Sun, P. Liu, Q. Li, C. Liu, X. Lu, R. Hao, J. Chen, "DL-IDS: Extracting Features Using CNN-LSTM Hybrid Network for Intrusion Detection System," *Security and Communication Networks*, 2020:8890306. doi:10.1155/2020/8890306
+6. A. Halbouni, T. S. Gunawan, M. H. Habaebi, M. Halbouni, M. Kartiwi, R. Ahmad, "CNN-LSTM: Hybrid Deep Neural Network for Network Intrusion Detection System," *IEEE Access*, 10:99837–99849, 2022. doi:10.1109/ACCESS.2022.3206425
+7. P. Zhou, G. Zhou, D. Wu, M. Fei, "Detecting multi-stage attacks using sequence-to-sequence model," *Computers & Security*, 105:102203, 2021. doi:10.1016/j.cose.2021.102203
+8. I. Kotenko, D. Gaifulina, I. Zelichenok, "Systematic Literature Review of Security Event Correlation Methods," *IEEE Access*, 10:43387–43420, 2022. doi:10.1109/ACCESS.2022.3168976
+9. V. Hnamte, H. Nhung-Nguyen, J. Hussain, Y. Hwa-Kim, "A Novel Two-Stage Deep Learning Model for Network Intrusion Detection: LSTM-AE," *IEEE Access*, 11:37131–37148, 2023. doi:10.1109/ACCESS.2023.3266979
+10. J. Navarro, A. Deruyver, P. Parrend, "A systematic survey on multi-step attack detection," *Computers & Security*, 76:214–249, 2018. doi:10.1016/j.cose.2018.03.001
+11. N. Moustafa, J. Slay, "UNSW-NB15: a comprehensive data set for network intrusion detection systems," *MilCIS*, 2015.
+12. N. Moustafa, "A new distributed architecture for evaluating AI-based security systems at the edge: Network TON_IoT datasets," *Sustainable Cities and Society*, 2021.
+13. MITRE ATT&CK®, Enterprise matrix, content v20.1, https://attack.mitre.org (accessed 20 Nov 2026).
+14. K. He, X. Zhang, S. Ren, J. Sun, "Deep Residual Learning for Image Recognition," *CVPR*, 2016.
+15. C. Szegedy et al., "Going Deeper with Convolutions," *CVPR*, 2015.
+16. T.-Y. Lin, P. Goyal, R. Girshick, K. He, P. Dollár, "Focal Loss for Dense Object Detection," *ICCV*, 2017.
+17. S. Hochreiter, J. Schmidhuber, "Long Short-Term Memory," *Neural Computation*, 9(8), 1997.
+18. A. Vaswani et al., "Attention Is All You Need," *NeurIPS*, 2017.
+19. D. P. Kingma, M. Welling, "Auto-Encoding Variational Bayes," *ICLR*, 2014.
+20. I. Gulrajani, F. Ahmed, M. Arjovsky, V. Dumoulin, A. Courville, "Improved Training of Wasserstein GANs," *NeurIPS*, 2017.
+21. M. Sundararajan, A. Taly, Q. Yan, "Axiomatic Attribution for Deep Networks," *ICML*, 2017.
+22. S. M. Lundberg, S.-I. Lee, "A Unified Approach to Interpreting Model Predictions," *NeurIPS*, 2017.
+23. S. Ioffe, C. Szegedy, "Batch Normalization," *ICML*, 2015.
+24. E. Oja, "Simplified neuron model as a principal component analyzer," *J. Math. Biology*, 15, 1982.
+25. W. S. McCulloch, W. Pitts, "A logical calculus of the ideas immanent in nervous activity," *Bull. Math. Biophysics*, 5, 1943.

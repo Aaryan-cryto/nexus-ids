@@ -14,7 +14,13 @@ if summ.exists():
     st.subheader("Flow-level models · CIC-IDS2017 held-out test split")
     metric = st.selectbox("Metric", ["macro_f1", "macro_f1_support50", "weighted_f1", "attack_auroc", "fpr", "detection_rate",
                                      "dr_at_fpr_0.001", "throughput_flows_per_s"])
-    st.plotly_chart(px.bar(df.sort_values(metric), x=metric, y="run", orientation="h", color="group", height=600), use_container_width=True)
+    df.loc[df["run"].str.contains("_seed"), "group"] = "seed repeat"
+    srt = df.sort_values(metric, ascending=False)
+    fig = px.bar(srt, x=metric, y="run", orientation="h", color="group", height=max(450, 22 * len(srt)),
+                 category_orders={"run": srt["run"].tolist()})
+    st.plotly_chart(fig, use_container_width=True)
+    st.caption("Single runs; three classes have <= 15 test flows, so 9-class macro-F1 varies by about ±0.02-0.08 between "
+               "seeds (see the seed-repeat runs). 'macro_f1_support50' is the stable companion metric.")
     st.dataframe(df, use_container_width=True, hide_index=True)
 else:
     st.info("Run `python scripts/build_reports.py` to assemble the comparison table.")

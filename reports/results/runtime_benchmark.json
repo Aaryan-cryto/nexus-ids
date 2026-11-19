@@ -1,0 +1,255 @@
+{
+  "environment": {
+    "python": "3.13.7",
+    "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+    "machine": "arm64",
+    "processor": "arm",
+    "torch": "2.15.0",
+    "mps_available": true,
+    "numpy": "2.5.5",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1"
+  },
+  "cpu_threads": 12,
+  "models": {
+    "mlp": {
+      "n_parameters": 64393,
+      "size_mb_fp32": 0.24563980102539062,
+      "cpu": {
+        "throughput_flows_per_s": 5370545.0534137245,
+        "latency_ms_p50": 0.06133349961601198,
+        "latency_ms_p95": 0.06389164900610922
+      },
+      "mps": {
+        "throughput_flows_per_s": 2951688.301281705,
+        "latency_ms_p50": 0.49835400204756297,
+        "latency_ms_p95": 0.6253499970625851
+      }
+    },
+    "cnn1d": {
+      "n_parameters": 15433,
+      "size_mb_fp32": 0.058872222900390625,
+      "cpu": {
+        "throughput_flows_per_s": 17618.37300315677,
+        "latency_ms_p50": 0.29714549964410253,
+        "latency_ms_p95": 0.33134795030491654
+      },
+      "mps": {
+        "throughput_flows_per_s": 799174.7274223103,
+        "latency_ms_p50": 0.5079170023236657,
+        "latency_ms_p95": 0.5461829989144461
+      }
+    },
+    "resnet1d": {
+      "n_parameters": 19849,
+      "size_mb_fp32": 0.07571792602539062,
+      "cpu": {
+        "throughput_flows_per_s": 4099.486908784464,
+        "latency_ms_p50": 0.7392085026367567,
+        "latency_ms_p95": 0.7870684503359371
+      },
+      "mps": {
+        "throughput_flows_per_s": 290176.5797024001,
+        "latency_ms_p50": 0.8381040006497642,
+        "latency_ms_p95": 0.8867541491781594
+      }
+    },
+    "inception1d": {
+      "n_parameters": 9865,
+      "size_mb_fp32": 0.037631988525390625,
+      "cpu": {
+        "throughput_flows_per_s": 3641.7084282747983,
+        "latency_ms_p50": 0.42924950139422435,
+        "latency_ms_p95": 0.46733720027987147
+      },
+      "mps": {
+        "throughput_flows_per_s": 290298.5847544284,
+        "latency_ms_p50": 0.6443330003094161,
+        "latency_ms_p95": 0.7273228995472888
+      }
+    }
+  },
+  "end_to_end": {
+    "friday_botnet_portscan_ddos|cpu": {
+      "flows": 53065,
+      "seconds": 3.486172416000045,
+      "flows_per_s": 15221.564991006835,
+      "rss_mb": 2126.65625,
+      "rss_growth_mb": 552.234375,
+      "events": 350,
+      "incidents": 24
+    },
+    "monday_benign_only|cpu": {
+      "flows": 17935,
+      "seconds": 1.1779146660010156,
+      "flows_per_s": 15226.060526853595,
+      "rss_mb": 2165.140625,
+      "rss_growth_mb": 27.390625,
+      "events": 265,
+      "incidents": 14
+    },
+    "thursday_afternoon_infiltration_then_internal_scan|cpu": {
+      "flows": 29991,
+      "seconds": 1.9065769160006312,
+      "flows_per_s": 15730.285910998658,
+      "rss_mb": 2214.9375,
+      "rss_growth_mb": 37.625,
+      "events": 125,
+      "incidents": 13
+    },
+    "thursday_morning_web_attacks|cpu": {
+      "flows": 12038,
+      "seconds": 0.7825533329996688,
+      "flows_per_s": 15382.977098642164,
+      "rss_mb": 2214.765625,
+      "rss_growth_mb": 0.140625,
+      "events": 103,
+      "incidents": 14
+    },
+    "tuesday_bruteforce_FTP_SSH|cpu": {
+      "flows": 38234,
+      "seconds": 2.495794999998907,
+      "flows_per_s": 15319.367175596051,
+      "rss_mb": 2246.625,
+      "rss_growth_mb": 2.578125,
+      "events": 301,
+      "incidents": 18
+    },
+    "wednesday_DoS_and_heartbleed|cpu": {
+      "flows": 67889,
+      "seconds": 4.3683688749988505,
+      "flows_per_s": 15541.04104819167,
+      "rss_mb": 2446.3125,
+      "rss_growth_mb": 120.375,
+      "events": 337,
+      "incidents": 17
+    },
+    "friday_botnet_portscan_ddos|mps": {
+      "flows": 53065,
+      "seconds": 0.4332769169996027,
+      "flows_per_s": 122473.63733907076,
+      "rss_mb": 2493.515625,
+      "rss_growth_mb": 3.25,
+      "events": 350,
+      "incidents": 24
+    },
+    "monday_benign_only|mps": {
+      "flows": 17935,
+      "seconds": 0.2061121250008,
+      "flows_per_s": 87015.74446399204,
+      "rss_mb": 2500.234375,
+      "rss_growth_mb": 1.390625,
+      "events": 265,
+      "incidents": 14
+    },
+    "thursday_afternoon_infiltration_then_internal_scan|mps": {
+      "flows": 29991,
+      "seconds": 0.23568591699950048,
+      "flows_per_s": 127249.86024541961,
+      "rss_mb": 2508.375,
+      "rss_growth_mb": 4.109375,
+      "events": 125,
+      "incidents": 13
+    },
+    "thursday_morning_web_attacks|mps": {
+      "flows": 12038,
+      "seconds": 0.08912349999809521,
+      "flows_per_s": 135070.99699021337,
+      "rss_mb": 2513.984375,
+      "rss_growth_mb": 1.203125,
+      "events": 103,
+      "incidents": 14
+    },
+    "tuesday_bruteforce_FTP_SSH|mps": {
+      "flows": 38234,
+      "seconds": 0.2207014169980539,
+      "flows_per_s": 173238.57961608437,
+      "rss_mb": 2522.3125,
+      "rss_growth_mb": 1.703125,
+      "events": 301,
+      "incidents": 18
+    },
+    "wednesday_DoS_and_heartbleed|mps": {
+      "flows": 67889,
+      "seconds": 0.47428191699873423,
+      "flows_per_s": 143140.60386194565,
+      "rss_mb": 2541.390625,
+      "rss_growth_mb": 1.984375,
+      "events": 337,
+      "incidents": 17
+    }
+  },
+  "table": [
+    {
+      "model": "mlp",
+      "device": "cpu",
+      "throughput_flows_per_s": 5370545.0534137245,
+      "latency_ms_p50": 0.06133349961601198,
+      "latency_ms_p95": 0.06389164900610922,
+      "n_parameters": 64393
+    },
+    {
+      "model": "mlp",
+      "device": "mps",
+      "throughput_flows_per_s": 2951688.301281705,
+      "latency_ms_p50": 0.49835400204756297,
+      "latency_ms_p95": 0.6253499970625851,
+      "n_parameters": 64393
+    },
+    {
+      "model": "cnn1d",
+      "device": "cpu",
+      "throughput_flows_per_s": 17618.37300315677,
+      "latency_ms_p50": 0.29714549964410253,
+      "latency_ms_p95": 0.33134795030491654,
+      "n_parameters": 15433
+    },
+    {
+      "model": "cnn1d",
+      "device": "mps",
+      "throughput_flows_per_s": 799174.7274223103,
+      "latency_ms_p50": 0.5079170023236657,
+      "latency_ms_p95": 0.5461829989144461,
+      "n_parameters": 15433
+    },
+    {
+      "model": "resnet1d",
+      "device": "cpu",
+      "throughput_flows_per_s": 4099.486908784464,
+      "latency_ms_p50": 0.7392085026367567,
+      "latency_ms_p95": 0.7870684503359371,
+      "n_parameters": 19849
+    },
+    {
+      "model": "resnet1d",
+      "device": "mps",
+      "throughput_flows_per_s": 290176.5797024001,
+      "latency_ms_p50": 0.8381040006497642,
+      "latency_ms_p95": 0.8867541491781594,
+      "n_parameters": 19849
+    },
+    {
+      "model": "inception1d",
+      "device": "cpu",
+      "throughput_flows_per_s": 3641.7084282747983,
+      "latency_ms_p50": 0.42924950139422435,
+      "latency_ms_p95": 0.46733720027987147,
+      "n_parameters": 9865
+    },
+    {
+      "model": "inception1d",
+      "device": "mps",
+      "throughput_flows_per_s": 290298.5847544284,
+      "latency_ms_p50": 0.6443330003094161,
+      "latency_ms_p95": 0.7273228995472888,
+      "n_parameters": 9865
+    },
+    {
+      "model": "random_forest",
+      "device": "cpu",
+      "throughput_flows_per_s": 1559243.4711711449,
+      "latency_ms_p50": 15.028479499960667,
+      "latency_ms_p95": 16.209200149933167
+    }
+  ]
+}

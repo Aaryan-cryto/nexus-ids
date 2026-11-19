@@ -1,0 +1,10 @@
+{
+  "throughput_flows_per_s": 1244600.3015612338,
+  "batch_latency_ms_per_flow": 0.0008034708000195679,
+  "single_flow_latency_ms_p50": 15.30447900040599,
+  "single_flow_latency_ms_p95": 16.306781100320222,
+  "python_heap_peak_mb_4096_batch": 3.932023048400879,
+  "process_rss_mb": 2154.734375,
+  "rss_delta_mb": 0.0,
+  "train_seconds": 18.516852832999575
+}
