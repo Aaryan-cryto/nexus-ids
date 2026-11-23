@@ -33,7 +33,7 @@ The full matrix (requirement → implementation → experiment → test → stat
 * **"Vision pipeline based on deep MLP and 1D CNN":** interpreted as the main flow-classification pipeline (preprocessing → MLP/CNN → inference → visualisation). The 2-D and 3-D convolution visualisations use real host windows (time × feature) and stacks of windows.
 
 ## 7. Literature review
-*Depth: abstracts and publisher metadata (full texts were not machine-accessible; see [RESOURCE_INVENTORY.md](RESOURCE_INVENTORY.md)).*
+*Depth: abstracts and publisher metadata (full texts were not machine-accessible).*
 * **Gamage & Samarabandu (2020), JNCA 169:102767.** A taxonomy of deep-learning NIDS and a controlled comparison of feed-forward networks, autoencoders, DBNs and LSTMs on KDD99, NSL-KDD, CIC-IDS2017 and CIC-IDS2018. Deep feed-forward networks gave the best accuracy/F1/time balance, and semi-supervised AE/DBN did not beat supervised FFNN. *Implication:* the deep MLP is our primary flow model, and the VAE is positioned as a complement for unseen attacks, not a replacement.
 * **Sun et al. (2020), DL-IDS, SCN 2020:8890306.** CNN + LSTM extract "spatial and temporal" features on CIC-IDS2017, with category-weight optimisation against imbalance; 98.67 % accuracy. *Implication:* class weighting (we use √-inverse, ablated against none, 1/n and focal), and reporting macro-F1 because accuracy hides minority classes.
 * **Halbouni et al. (2022), IEEE Access 10:99837.** A CNN-LSTM with batch norm and dropout, evaluated on CIC-IDS2017, UNSW-NB15 and WSN-DS, reporting DR and false-alarm rate. *Implication:* BN/dropout (ablated) and multi-dataset evaluation (CIC + UNSW-NB15 + TON_IoT).
@@ -233,7 +233,7 @@ See §23.2 (flow), §23.3 (flow vs sequence, relational features, causal vs bidi
 ## 25. Limitations
 1. **Single, dated, synthetic environment:** CIC-IDS2017 is a 2017 testbed with scripted users and tool-driven attacks. No cross-network validation of the CIC-trained models was possible, because the three datasets have incompatible feature extractors.
 2. **Rare classes:** three classes have ≤ 15 test flows; their metrics are anecdotal.
-3. **Model selection noise:** two different selection rules were needed (flow: validation objective; sequence: validation macro-F1 over ≥ 50-flow classes) after the first choices visibly failed. Both failures and changes are documented in EXECUTION_LOG.
+3. **Model selection noise:** two different selection rules were needed (flow: validation objective; sequence: validation macro-F1 over ≥ 50-flow classes) after the first choices visibly failed. The final rules are given in §13 and §15; every run was retrained under them.
 4. **Label granularity:** flow labels only; window and incident ground truth is derived. Multi-stage evaluation rests on one documented scenario.
 5. **Duplicates at float32 precision:** 35 benign test vectors (0.013 %) coincide with training vectors; effect < 0.0002 macro-F1. Future runs should deduplicate after casting.
 6. **Failed components:** the LSTM-AE (window anomaly) and the cWGAN-GP (realistic synthesis) did not work; they are reported, not hidden.

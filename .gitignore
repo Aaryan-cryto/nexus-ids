@@ -31,3 +31,6 @@ outputs/
 reports/data/*.parquet
 .claude/
 docs/presentation/node_modules/
+
+# local link to the raw datasets (kept outside the repo in ../research)
+data/raw

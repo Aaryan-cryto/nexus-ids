@@ -1,0 +1,25 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "NEXUS-IDS: Dashboard (Streamlit)",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "streamlit",
+      "args": ["run", "app/Home.py", "--server.port", "8501"],
+      "cwd": "${workspaceFolder}",
+      "python": "${workspaceFolder}/.venv/bin/python",
+      "justMyCode": true
+    },
+    {
+      "name": "NEXUS-IDS: Analyze Thursday demo (CLI)",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "nexus_ids.cli",
+      "args": ["analyze", "data/demo/thursday_afternoon_infiltration_then_internal_scan.parquet", "-o", "outputs/thu"],
+      "cwd": "${workspaceFolder}",
+      "python": "${workspaceFolder}/.venv/bin/python",
+      "console": "integratedTerminal"
+    }
+  ]
+}

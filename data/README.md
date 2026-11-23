@@ -14,6 +14,8 @@ data/
   demo/*.parquet                                  # created by `python scripts/make_demo_samples.py` (held-out TEST split only)
 ```
 
+On the author's machine the raw files live outside the repository in `../research/datasets/raw`, and `data/raw` is a symlink to it (ignored by Git).
+
 Integrity reference: `CICIDS2017_improved.zip`, 343,549,013 bytes, SHA-256 `97fdb91d339e2d8cf5627f981b831e5e7e400b981c58181c451a38fd03c48883`.
 
 Required citations: see [docs/DATASET_CARD.md](../docs/DATASET_CARD.md).

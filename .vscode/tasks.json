@@ -1,0 +1,10 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {"label": "NEXUS-IDS: status", "type": "shell", "command": ".venv/bin/python -m nexus_ids.cli status", "problemMatcher": []},
+    {"label": "NEXUS-IDS: tests", "type": "shell", "command": ".venv/bin/python -m pytest", "group": "test", "problemMatcher": []},
+    {"label": "NEXUS-IDS: dashboard", "type": "shell", "command": ".venv/bin/python -m streamlit run app/Home.py --server.port 8501", "isBackground": true, "problemMatcher": []},
+    {"label": "NEXUS-IDS: analyze Thursday demo", "type": "shell", "command": ".venv/bin/python -m nexus_ids.cli analyze data/demo/thursday_afternoon_infiltration_then_internal_scan.parquet -o outputs/thu", "problemMatcher": []},
+    {"label": "NEXUS-IDS: full pipeline (run_all.sh)", "type": "shell", "command": "bash scripts/run_all.sh", "problemMatcher": []}
+  ]
+}
