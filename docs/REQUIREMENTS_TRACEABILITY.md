@@ -30,6 +30,6 @@ Source of truth: the Project 15 text of the PBL compendium (items 1–10 and "Ex
 | Dataset card | [DATASET_CARD.md](DATASET_CARD.md) | Done |
 | Model card | [MODEL_CARD.md](MODEL_CARD.md) | Done |
 | Technical report | [TECHNICAL_REPORT.md](TECHNICAL_REPORT.md) | Done |
-| User guide | [USER_GUIDE.md](USER_GUIDE.md) | Done |
+| User guide | [README.md](../README.md) (Quick start and usage) | Done |
 | Demonstration video | [DEMO_VIDEO_SCRIPT.md](DEMO_VIDEO_SCRIPT.md) (shot list + narration) | **Not done**: a screen recording must be made by the student; the script and a working demo path are provided |
 | Final presentation | `docs/presentation/NEXUS-IDS_final_presentation.pptx` | Done |
